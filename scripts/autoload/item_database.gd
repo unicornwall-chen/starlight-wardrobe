@@ -134,3 +134,48 @@ func evaluate_photo_quests() -> Array[PhotoQuest]:
 func item_counts_for_active_quest(item: ClothingItem) -> bool:
 	var q := get_active_quest()
 	return q != null and q.item_counts(item)
+
+## v7.3 一鍵穿搭：每個分類各穿一件「已擁有且算任務」的衣服（已穿的若符合就保留）
+## 回傳 { "equipped": 換上的件數, "missing": 還差幾件, "hint": 提示文字 }
+func auto_dress_for_quest() -> Dictionary:
+	var q := get_active_quest()
+	if q == null or q.is_photo_only():
+		return { "equipped": 0, "missing": 0, "hint": "" }
+	var changed := 0
+	for cat in ClothingItem.Category.values():
+		var key: String = ClothingItem.Category.keys()[cat]
+		var cur := get_item(str(SaveManager.current_outfit.get(key, "")))
+		if cur and q.item_counts(cur):
+			continue
+		var best: ClothingItem = null
+		for it in get_items_by_category(cat):
+			if SaveManager.unlocked_ids.has(it.id) and q.item_counts(it):
+				if best == null or it.rarity > best.rarity:
+					best = it
+		if best:
+			SaveManager.equip_item(best, false)
+			changed += 1
+	var missing := q.min_count - q.count_matching(get_worn_items())
+	return { "equipped": changed, "missing": maxi(0, missing), "hint": quest_shortage_hint(q) if missing > 0 else "" }
+
+## 還差幾件時，告訴小朋友去哪個盲盒抽、可以抽到哪些
+func quest_shortage_hint(q: PhotoQuest) -> String:
+	var best_pool: BlindBoxPool = null
+	var best_names: PackedStringArray = []
+	for pool in pools:
+		var names: PackedStringArray = []
+		for it in pool.items:
+			if it and not SaveManager.unlocked_ids.has(it.id) and q.item_counts(it):
+				# 同分類已經穿了符合的就不算（一個分類只能穿一件）
+				var cur := get_item(str(SaveManager.current_outfit.get(it.get_category_key(), "")))
+				if cur and q.item_counts(cur):
+					continue
+				names.append(it.item_name)
+		if names.size() > best_names.size():
+			best_names = names
+			best_pool = pool
+	if best_pool == null:
+		return "目前的衣服湊不滿，再多開幾個盲盒試試看！"
+	var shown := best_names.slice(0, 2)
+	return "去「%s」可以抽到：%s 等 %d 件" % [best_pool.pool_name, "、".join(shown), best_names.size()]
+

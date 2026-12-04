@@ -17,6 +17,9 @@ var _wardrobe_title: Label
 var _expr_buttons: Dictionary = {}
 var _quest_bar: PanelContainer
 var _quest_label: Label
+var _quest_btn: Button
+var _collapse_btn: Button
+var _menus_collapsed: bool = false
 
 # v7.1：分類按鈕加上圖示，小朋友不識字也看得懂
 const CATEGORY_ICONS := {
@@ -136,26 +139,48 @@ func _build_ui() -> void:
 	_quest_bar = PanelContainer.new()
 	_quest_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_quest_bar.offset_left = 6
-	_quest_bar.offset_right = -6
+	_quest_bar.offset_right = -96   # 右上角留給「收起選單」按鈕
 	_quest_bar.offset_top = 4
 	_quest_bar.z_index = PANEL_Z
-	_quest_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_bar.add_theme_stylebox_override("panel", UIStyle.make_tile_box(Color(1.0, 0.98, 0.88, 0.95), Color("#f0b429"), 3, 18, 8))
 	_stage.add_child(_quest_bar)
+	var qrow := VBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 6)
+	_quest_bar.add_child(qrow)
 	_quest_label = Label.new()
 	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_label.add_theme_font_size_override("font_size", 22)
 	_quest_label.add_theme_color_override("font_color", Color("#7a4a12"))
 	_quest_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_quest_bar.add_child(_quest_label)
+	qrow.add_child(_quest_label)
+	# v7.3：一鍵穿搭／去拍照
+	_quest_btn = Button.new()
+	_quest_btn.custom_minimum_size = Vector2(0, 56)
+	_quest_btn.add_theme_font_size_override("font_size", 22)
+	_quest_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_quest_btn.pressed.connect(_on_quest_button)
+	qrow.add_child(_quest_btn)
+
+	# v7.3：收起／展開左右選單，讓角色畫面更大更漂亮
+	_collapse_btn = Button.new()
+	_collapse_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_collapse_btn.offset_left = -84
+	_collapse_btn.offset_right = -4
+	_collapse_btn.offset_top = 4
+	_collapse_btn.offset_bottom = 84
+	_collapse_btn.z_index = PANEL_Z
+	_collapse_btn.add_theme_font_size_override("font_size", 20)
+	_collapse_btn.pressed.connect(_toggle_menus)
+	_stage.add_child(_collapse_btn)
+	_update_collapse_btn()
 
 	# 提示文字改放在頂部，絕不遮擋角色雙腳！
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_toast_label.offset_top = 96
+	_toast_label.offset_top = 150
 	_toast_label.z_index = PANEL_Z
 	_toast_label.add_theme_font_size_override("font_size", 26)
 	_toast_label.add_theme_color_override("font_color", Color.WHITE)
@@ -270,15 +295,51 @@ func _on_select_category(cat: ClothingItem.Category) -> void:
 func _refresh_quest_bar() -> void:
 	var q := ItemDatabase.get_active_quest()
 	if q == null:
-		_quest_label.text = "🏆 穿搭任務全部完成！拍照和相冊每日禮物都還能領星星"
+		_quest_label.text = "🏆 穿搭任務全部完成！拍照和每日禮物都還能領星星"
+		_quest_btn.visible = false
 		return
+	_quest_btn.visible = true
 	var worn := ItemDatabase.get_worn_items()
+	var go_photo := q.is_photo_only() or q.is_satisfied(worn)
 	if q.is_photo_only():
-		_quest_label.text = "🌟 任務：%s → 去「封面拍照」按快門就完成（+%d ⭐）" % [q.title, q.reward_coins]
+		_quest_label.text = "🌟 任務：%s（+%d ⭐）" % [q.title, q.reward_coins]
 	elif q.is_satisfied(worn):
-		_quest_label.text = "✅ %s 達成！去「封面拍照」按快門領 %d ⭐" % [q.progress_text(worn), q.reward_coins]
+		_quest_label.text = "✅ %s 達成！拍照就能領 %d ⭐" % [q.progress_text(worn), q.reward_coins]
 	else:
-		_quest_label.text = "🌟 任務：%s（%s）\n穿上有🌟的衣服，每件 +1" % [q.title, q.progress_text(worn)]
+		_quest_label.text = "🌟 任務：%s（%s）　有🌟的衣服每件 +1" % [q.title, q.progress_text(worn)]
+	_quest_btn.text = "📷 去拍照領獎" if go_photo else "✨ 一鍵穿搭"
+	UIStyle.style_candy_button(_quest_btn, Color("#ff68aa") if go_photo else Color("#f0a020"))
+
+func _on_quest_button() -> void:
+	var q := ItemDatabase.get_active_quest()
+	if q == null:
+		return
+	if q.is_photo_only() or q.is_satisfied(ItemDatabase.get_worn_items()):
+		if _router:
+			_router.switch_to("studio")
+		return
+	SfxManager.play("equip")
+	var r := ItemDatabase.auto_dress_for_quest()
+	_refresh_wardrobe()
+	if int(r["missing"]) <= 0:
+		_show_toast("✨ 穿好了！任務達成，去拍照領 %d ⭐" % q.reward_coins, 3.5)
+	elif int(r["equipped"]) > 0:
+		_show_toast("✨ 已穿上 %d 件，還差 %d 件\n%s" % [r["equipped"], r["missing"], r["hint"]], 5.0)
+	else:
+		_show_toast("還差 %d 件 🌟 衣服\n%s" % [r["missing"], r["hint"]], 5.0)
+
+func _toggle_menus() -> void:
+	SfxManager.play("click")
+	_menus_collapsed = not _menus_collapsed
+	_left_panel.visible = not _menus_collapsed
+	_wardrobe_panel.visible = not _menus_collapsed
+	_quest_bar.visible = not _menus_collapsed
+	_update_collapse_btn()
+	call_deferred("_fit_character_to_stage")
+
+func _update_collapse_btn() -> void:
+	_collapse_btn.text = "👗\n選單" if _menus_collapsed else "🙈\n收起"
+	UIStyle.style_tile_button(_collapse_btn, _menus_collapsed)
 
 func _refresh_wardrobe() -> void:
 	_refresh_quest_bar()
@@ -435,12 +496,12 @@ func _on_random_outfit() -> void:
 			SaveManager.equip_item(owned.pick_random(), false)  # v7：不會把已穿的配件脫掉
 	_show_toast("✨ 隨機夢幻穿搭完成！")
 
-func _show_toast(msg: String) -> void:
+func _show_toast(msg: String, hold: float = 2.0) -> void:
 	_toast_label.text = msg
 	_toast_label.modulate.a = 1.0
 	# v7：提示 2 秒後淡出
 	if _toast_tween and _toast_tween.is_valid():
 		_toast_tween.kill()
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(2.0)
+	_toast_tween.tween_interval(hold)
 	_toast_tween.tween_property(_toast_label, "modulate:a", 0.0, 0.5)
