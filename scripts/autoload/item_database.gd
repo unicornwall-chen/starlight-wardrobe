@@ -42,6 +42,17 @@ const ITEM_PATHS: PackedStringArray = [
 	"res://resources/items/strawberry_necklace.tres",
 	"res://resources/items/strawberry_basket.tres",
 	"res://resources/items/strawberry_bag.tres",
+	# 向日葵蜂蜜系列 (v7.5 新增，10件)
+	"res://resources/items/sunflower_hair.tres",
+	"res://resources/items/sunflower_dress.tres",
+	"res://resources/items/sunflower_shoes.tres",
+	"res://resources/items/sunflower_wings.tres",
+	"res://resources/items/sunflower_bow.tres",
+	"res://resources/items/sunflower_crown.tres",
+	"res://resources/items/sunflower_headband.tres",
+	"res://resources/items/sunflower_necklace.tres",
+	"res://resources/items/sunflower_bag.tres",
+	"res://resources/items/sunflower_wand.tres",
 	# 百搭甜美配件 (3件)
 	"res://resources/items/bonus_cat_ears.tres",
 	"res://resources/items/bonus_pearl.tres",
@@ -52,6 +63,7 @@ const POOL_PATHS: PackedStringArray = [
 	"res://resources/pools/pool_sakura.tres",
 	"res://resources/pools/pool_starry.tres",
 	"res://resources/pools/pool_strawberry.tres",
+	"res://resources/pools/pool_sunflower.tres",
 ]
 
 func _ready() -> void:
@@ -75,6 +87,7 @@ func _ready() -> void:
 		PhotoQuest.new("q_sakura", "櫻花花仙子變身", "sakura", 4, 200),
 		PhotoQuest.new("q_starry", "星海夜空舞會", "star", 4, 200),
 		PhotoQuest.new("q_sweet", "草莓甜點屋女孩", "sweet", 4, 200),
+		PhotoQuest.new("q_sunflower", "向日葵花園野餐", "sunflower", 4, 200),
 		PhotoQuest.new("q_fantasy", "夢幻全開大明星", "fantasy", 5, 300),
 	]
 

@@ -19,6 +19,7 @@ const BACKGROUNDS := [
 	["星月城堡", "res://assets/studio/backgrounds/bg_starry.png", "res://assets/studio/thumbs/bg_starry_thumb.png"],
 	["草莓甜點", "res://assets/studio/backgrounds/bg_strawberry.png", "res://assets/studio/thumbs/bg_strawberry_thumb.png"],
 	["雲端彩虹", "res://assets/studio/backgrounds/bg_rainbow.png", "res://assets/studio/thumbs/bg_rainbow_thumb.png"],
+	["蜂蜜花園", "res://assets/studio/backgrounds/bg_honey.png", "res://assets/studio/thumbs/bg_honey_thumb.png"],
 ]
 
 const FRAMES := [

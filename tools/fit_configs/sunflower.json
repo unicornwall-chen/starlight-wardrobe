@@ -1,0 +1,170 @@
+{
+ "sheets": {
+  "a": "/home/claude/newpack3/擴充/05_設計圖/AI原始圖/raw_14_百搭擴充_五款假髮.jpg",
+  "b": "/home/claude/newpack3/擴充/05_設計圖/AI原始圖/raw_15_百搭擴充_六款洋裝.jpg"
+ },
+ "items": [
+  {
+   "id": "sunflower_hair",
+   "sheet": "a",
+   "comps": [
+    1
+   ],
+   "holes": 2000,
+   "fit": "face_hole",
+   "face_w": 340,
+   "face_cx": 720,
+   "face_top": 470,
+   "split": "hair",
+   "cut_y": 790
+  },
+  {
+   "id": "sunflower_dress",
+   "sheet": "a",
+   "comps": [
+    2
+   ],
+   "width": 720,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    728,
+    815
+   ]
+  },
+  {
+   "id": "sunflower_wings",
+   "sheet": "a",
+   "comps": [
+    0
+   ],
+   "width": 1150,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    360
+   ]
+  },
+  {
+   "id": "sunflower_wand",
+   "sheet": "a",
+   "comps": [
+    3
+   ],
+   "width": 182,
+   "anchor": [
+    0.5,
+    0.68
+   ],
+   "dst": [
+    1053,
+    1215
+   ]
+  },
+  {
+   "id": "sunflower_shoes",
+   "sheet": "a",
+   "comps": [
+    4,
+    5
+   ],
+   "width": 215,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "dst": [
+    741,
+    1858
+   ]
+  },
+  {
+   "id": "sunflower_crown",
+   "sheet": "a",
+   "comps": [
+    6
+   ],
+   "width": 480,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    280
+   ]
+  },
+  {
+   "id": "sunflower_headband",
+   "sheet": "b",
+   "comps": [
+    0
+   ],
+   "width": 640,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    230
+   ]
+  },
+  {
+   "id": "sunflower_necklace",
+   "sheet": "b",
+   "comps": [
+    1
+   ],
+   "holes": 1500,
+   "width": 220,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "dst": [
+    728,
+    830
+   ],
+   "split": "ring"
+  },
+  {
+   "id": "sunflower_bag",
+   "sheet": "b",
+   "comps": [
+    2
+   ],
+   "holes": 800,
+   "width": 300,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    410,
+    1185
+   ]
+  },
+  {
+   "id": "sunflower_bow",
+   "sheet": "b",
+   "comps": [
+    3
+   ],
+   "width": 680,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    728,
+    830
+   ]
+  }
+ ]
+}
