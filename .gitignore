@@ -1,0 +1,5 @@
+# Godot 自動產生的快取（不用上傳）
+.godot/
+*.import.tmp
+# 本機匯出的網頁版（GitHub Actions 會自己產生）
+build/

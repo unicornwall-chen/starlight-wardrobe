@@ -1,0 +1,67 @@
+# 推送到 main 分支後，自動用 Godot 匯出網頁版並發佈到 GitHub Pages
+name: 發佈網頁版到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # 也可以在 Actions 頁面手動按「Run workflow」
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.5.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得專案檔案
+        uses: actions/checkout@v4
+
+      - name: 下載 Godot 與網頁匯出範本
+        run: |
+          set -e
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -sSL -o godot.zip "$BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          curl -sSL -o templates.tpz "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz "templates/web_nothreads_release.zip" "templates/web_nothreads_debug.zip" "templates/version.txt"
+          TPL_DIR="$HOME/.local/share/godot/export_templates/$(cat templates/version.txt)"
+          mkdir -p "$TPL_DIR"
+          cp templates/* "$TPL_DIR/"
+          rm -f templates.tpz godot.zip
+
+      - name: 匯入資源並匯出網頁版
+        run: |
+          set -e
+          mkdir -p build/web
+          touch build/.gdignore   # 讓 Godot 不要掃描輸出資料夾
+          ./godot --headless --path . --import || true
+          ./godot --headless --path . --export-release "Web (GitHub Pages / itch.io)" build/web/index.html
+          test -f build/web/index.html
+          touch build/web/.nojekyll
+          ls -la build/web
+
+      - name: 上傳網頁檔案
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 發佈到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

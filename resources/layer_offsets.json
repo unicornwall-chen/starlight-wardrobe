@@ -1,0 +1,218 @@
+{
+ "res://assets/character/arms_foreground.png": [
+  11.5,
+  80.5
+ ],
+ "res://assets/character/base_body.png": [
+  12.0,
+  2.5
+ ],
+ "res://assets/character/face_blink.png": [
+  0.5,
+  -495.0
+ ],
+ "res://assets/character/face_star.png": [
+  0.5,
+  -493.0
+ ],
+ "res://assets/character/hand_grip_left.png": [
+  -310.0,
+  134.5
+ ],
+ "res://assets/character/hand_grip_right.png": [
+  333.0,
+  134.5
+ ],
+ "res://assets/clothing/bonus/bonus_balloon_wear.png": [
+  -394.0,
+  -117.0
+ ],
+ "res://assets/clothing/bonus/bonus_cat_ears_back.png": [
+  -1.0,
+  -545.5
+ ],
+ "res://assets/clothing/bonus/bonus_cat_ears_wear.png": [
+  -1.5,
+  -752.0
+ ],
+ "res://assets/clothing/bonus/bonus_pearl_back.png": [
+  8.0,
+  -270.5
+ ],
+ "res://assets/clothing/bonus/bonus_pearl_wear.png": [
+  8.0,
+  -222.0
+ ],
+ "res://assets/clothing/sakura/sakura_bag_back.png": [
+  -230.5,
+  175.0
+ ],
+ "res://assets/clothing/sakura/sakura_bag_wear.png": [
+  -301.0,
+  287.0
+ ],
+ "res://assets/clothing/sakura/sakura_bow_wear.png": [
+  8.5,
+  16.0
+ ],
+ "res://assets/clothing/sakura/sakura_crown_wear.png": [
+  0.0,
+  -685.5
+ ],
+ "res://assets/clothing/sakura/sakura_dress_back.png": [
+  12.0,
+  508.5
+ ],
+ "res://assets/clothing/sakura/sakura_dress_wear.png": [
+  10.0,
+  40.0
+ ],
+ "res://assets/clothing/sakura/sakura_hair_back.png": [
+  0.0,
+  -272.0
+ ],
+ "res://assets/clothing/sakura/sakura_hair_wear.png": [
+  0.5,
+  -558.5
+ ],
+ "res://assets/clothing/sakura/sakura_headband_back.png": [
+  0.5,
+  -512.0
+ ],
+ "res://assets/clothing/sakura/sakura_headband_wear.png": [
+  0.0,
+  -641.0
+ ],
+ "res://assets/clothing/sakura/sakura_necklace_back.png": [
+  8.0,
+  -270.0
+ ],
+ "res://assets/clothing/sakura/sakura_necklace_wear.png": [
+  8.0,
+  -217.5
+ ],
+ "res://assets/clothing/sakura/sakura_shoes_wear.png": [
+  20.5,
+  542.5
+ ],
+ "res://assets/clothing/sakura/sakura_wand_wear.png": [
+  414.5,
+  3.0
+ ],
+ "res://assets/clothing/sakura/sakura_wings_wear.png": [
+  10.0,
+  -98.0
+ ],
+ "res://assets/clothing/starry/starry_bag_back.png": [
+  -229.5,
+  190.0
+ ],
+ "res://assets/clothing/starry/starry_bag_wear.png": [
+  -315.5,
+  277.0
+ ],
+ "res://assets/clothing/starry/starry_bow_wear.png": [
+  8.5,
+  11.0
+ ],
+ "res://assets/clothing/starry/starry_crown_wear.png": [
+  1.5,
+  -841.5
+ ],
+ "res://assets/clothing/starry/starry_dress_wear.png": [
+  10.0,
+  189.0
+ ],
+ "res://assets/clothing/starry/starry_hair_back.png": [
+  0.0,
+  -298.5
+ ],
+ "res://assets/clothing/starry/starry_hair_wear.png": [
+  0.5,
+  -560.0
+ ],
+ "res://assets/clothing/starry/starry_hat_wear.png": [
+  16.5,
+  -790.0
+ ],
+ "res://assets/clothing/starry/starry_lantern_wear.png": [
+  332.0,
+  353.5
+ ],
+ "res://assets/clothing/starry/starry_necklace_back.png": [
+  8.0,
+  -268.0
+ ],
+ "res://assets/clothing/starry/starry_necklace_wear.png": [
+  8.0,
+  -219.5
+ ],
+ "res://assets/clothing/starry/starry_shoes_wear.png": [
+  20.5,
+  631.5
+ ],
+ "res://assets/clothing/starry/starry_wings_wear.png": [
+  9.5,
+  -147.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_bag_back.png": [
+  -232.0,
+  170.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_bag_wear.png": [
+  -309.5,
+  277.0
+ ],
+ "res://assets/clothing/strawberry/strawberry_basket_back.png": [
+  -235.5,
+  166.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_basket_wear.png": [
+  -299.5,
+  277.0
+ ],
+ "res://assets/clothing/strawberry/strawberry_bow_wear.png": [
+  10.0,
+  29.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_dress_wear.png": [
+  9.5,
+  104.0
+ ],
+ "res://assets/clothing/strawberry/strawberry_hair_back.png": [
+  0.0,
+  -341.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_hair_wear.png": [
+  0.5,
+  -555.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_hat_wear.png": [
+  16.5,
+  -689.0
+ ],
+ "res://assets/clothing/strawberry/strawberry_headband_back.png": [
+  0.5,
+  -514.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_headband_wear.png": [
+  0.5,
+  -705.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_necklace_back.png": [
+  7.5,
+  -268.5
+ ],
+ "res://assets/clothing/strawberry/strawberry_necklace_wear.png": [
+  7.5,
+  -218.0
+ ],
+ "res://assets/clothing/strawberry/strawberry_shoes_wear.png": [
+  20.0,
+  601.0
+ ],
+ "res://assets/clothing/strawberry/strawberry_wings_wear.png": [
+  8.0,
+  -115.0
+ ]
+}

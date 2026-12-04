@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ClothingItem" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/clothing_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/clothing/bonus/bonus_cat_ears_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/clothing/bonus/bonus_cat_ears_wear.png" id="3_wear"]
+[ext_resource type="Texture2D" path="res://assets/clothing/bonus/bonus_cat_ears_back.png" id="4_back"]
+
+[resource]
+script = ExtResource("1_script")
+id = "bonus_cat_ears"
+item_name = "軟萌貓耳髮箍"
+category = 4
+rarity = 0
+grip_side = 0
+theme_tags = PackedStringArray("pink", "sweet")
+icon_texture = ExtResource("2_icon")
+wear_texture = ExtResource("3_wear")
+back_texture = ExtResource("4_back")

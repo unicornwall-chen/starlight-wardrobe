@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BlindBoxPool" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/blind_box_pool.gd" id="1_pool"]
+[ext_resource type="Resource" path="res://resources/items/starry_hair.tres" id="2_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_dress.tres" id="3_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_wings.tres" id="4_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_bow.tres" id="5_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_shoes.tres" id="6_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_crown.tres" id="7_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_hat.tres" id="8_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_necklace.tres" id="9_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_lantern.tres" id="10_item"]
+[ext_resource type="Resource" path="res://resources/items/starry_bag.tres" id="11_item"]
+[ext_resource type="Resource" path="res://resources/items/bonus_cat_ears.tres" id="12_item"]
+
+[resource]
+script = ExtResource("1_pool")
+pool_id = "pool_starry"
+pool_name = "星海月夜盲盒"
+pull_cost = 100
+accent_color = Color(0.56, 0.58, 0.98, 1)
+items = Array[Resource]([ExtResource("2_item"), ExtResource("3_item"), ExtResource("4_item"), ExtResource("5_item"), ExtResource("6_item"), ExtResource("7_item"), ExtResource("8_item"), ExtResource("9_item"), ExtResource("10_item"), ExtResource("11_item"), ExtResource("12_item")])
+weight_r = 52.0
+weight_sr = 32.0
+weight_ssr = 16.0

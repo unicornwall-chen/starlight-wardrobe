@@ -1,0 +1,42 @@
+; Engine configuration file.
+; 《星光夢幻衣櫥》Godot 4 MVP 全螢幕自適應＋擬真穿戴版 (v7)
+
+config_version=5
+
+[application]
+
+config/name="星光夢幻衣櫥"
+config/description="結合盲盒開箱、華麗換裝與 2K 雜誌封面拍照的夢幻換裝遊戲 MVP"
+run/main_scene="res://scenes/main_root.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://icon.png"
+
+[autoload]
+
+SaveManager="*res://scripts/autoload/save_manager.gd"
+ItemDatabase="*res://scripts/autoload/item_database.gd"
+SfxManager="*res://scripts/autoload/sfx_manager.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/dpi/allow_hidpi=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true
+}
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=2

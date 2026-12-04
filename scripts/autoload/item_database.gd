@@ -1,0 +1,127 @@
+extends Node
+
+var all_items: Array[ClothingItem] = []
+var items_by_id: Dictionary = {}
+var pools: Array[BlindBoxPool] = []
+var quests: Array[PhotoQuest] = []
+var layer_offsets: Dictionary = {}
+
+const LAYER_OFFSETS_PATH := "res://resources/layer_offsets.json"
+
+const ITEM_PATHS: PackedStringArray = [
+	# 櫻花花仙子系列 (10件，卡池另含 1 件百搭＝11件)
+	"res://resources/items/sakura_hair.tres",
+	"res://resources/items/sakura_dress.tres",
+	"res://resources/items/sakura_wings.tres",
+	"res://resources/items/sakura_bow.tres",
+	"res://resources/items/sakura_shoes.tres",
+	"res://resources/items/sakura_crown.tres",
+	"res://resources/items/sakura_headband.tres",
+	"res://resources/items/sakura_necklace.tres",
+	"res://resources/items/sakura_wand.tres",
+	"res://resources/items/sakura_bag.tres",
+	# 星海月夜系列 (10件)
+	"res://resources/items/starry_hair.tres",
+	"res://resources/items/starry_dress.tres",
+	"res://resources/items/starry_wings.tres",
+	"res://resources/items/starry_bow.tres",
+	"res://resources/items/starry_shoes.tres",
+	"res://resources/items/starry_crown.tres",
+	"res://resources/items/starry_hat.tres",
+	"res://resources/items/starry_necklace.tres",
+	"res://resources/items/starry_lantern.tres",
+	"res://resources/items/starry_bag.tres",
+	# 草莓奶油屋系列 (10件)
+	"res://resources/items/strawberry_hair.tres",
+	"res://resources/items/strawberry_dress.tres",
+	"res://resources/items/strawberry_bow.tres",
+	"res://resources/items/strawberry_wings.tres",
+	"res://resources/items/strawberry_shoes.tres",
+	"res://resources/items/strawberry_hat.tres",
+	"res://resources/items/strawberry_headband.tres",
+	"res://resources/items/strawberry_necklace.tres",
+	"res://resources/items/strawberry_basket.tres",
+	"res://resources/items/strawberry_bag.tres",
+	# 百搭甜美配件 (3件)
+	"res://resources/items/bonus_cat_ears.tres",
+	"res://resources/items/bonus_pearl.tres",
+	"res://resources/items/bonus_balloon.tres",
+]
+
+const POOL_PATHS: PackedStringArray = [
+	"res://resources/pools/pool_sakura.tres",
+	"res://resources/pools/pool_starry.tres",
+	"res://resources/pools/pool_strawberry.tres",
+]
+
+func _ready() -> void:
+	_load_layer_offsets()
+	for p in ITEM_PATHS:
+		var res := load(p) as ClothingItem
+		if res:
+			all_items.append(res)
+			items_by_id[res.id] = res
+
+	for p in POOL_PATHS:
+		var pool := load(p) as BlindBoxPool
+		if pool:
+			pools.append(pool)
+
+	# v7：第一個是新手教學（拍任何照片），其餘需要靠盲盒收集才能達成
+	quests = [
+		PhotoQuest.new("q_first", "拍下妳的第一張時尚封面", PackedStringArray([]), 0, 100),
+		PhotoQuest.new("q_pink", "粉色蝴蝶結夢幻造型", PackedStringArray(["pink", "bow"]), 3, 120),
+		PhotoQuest.new("q_sakura", "櫻花花仙子變身特輯", PackedStringArray(["sakura"]), 4, 150),
+		PhotoQuest.new("q_starry", "星海夜空舞會主角", PackedStringArray(["star"]), 4, 150),
+		PhotoQuest.new("q_sweet", "草莓奶油甜點屋女孩", PackedStringArray(["sweet", "red"]), 4, 150),
+	]
+
+func _load_layer_offsets() -> void:
+	var f := FileAccess.open(LAYER_OFFSETS_PATH, FileAccess.READ)
+	if f == null:
+		push_warning("找不到 layer_offsets.json，圖層將以中心對齊顯示")
+		return
+	var parsed = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) == TYPE_DICTIONARY:
+		layer_offsets = parsed
+
+## 依貼圖路徑取得裁切後應補回的位移（未裁切的貼圖回傳 0）
+func get_layer_offset(tex: Texture2D) -> Vector2:
+	if tex == null:
+		return Vector2.ZERO
+	var v = layer_offsets.get(tex.resource_path, null)
+	if v is Array and v.size() == 2:
+		return Vector2(float(v[0]), float(v[1]))
+	return Vector2.ZERO
+
+func get_item(item_id: String) -> ClothingItem:
+	return items_by_id.get(item_id, null)
+
+func get_items_by_category(cat: ClothingItem.Category) -> Array[ClothingItem]:
+	return all_items.filter(func(i: ClothingItem) -> bool: return i.category == cat)
+
+func get_worn_items() -> Array[ClothingItem]:
+	var out: Array[ClothingItem] = []
+	for key in SaveManager.current_outfit:
+		var item := get_item(str(SaveManager.current_outfit[key]))
+		if item:
+			out.append(item)
+	return out
+
+## 回傳第一個尚未領獎的任務；全部領完回傳 null（v7：不再無限重複最後一個任務）
+func get_active_quest() -> PhotoQuest:
+	for q in quests:
+		if not SaveManager.claimed_quest_ids.has(q.id):
+			return q
+	return null
+
+func evaluate_photo_quests() -> Array[PhotoQuest]:
+	var worn := get_worn_items()
+	var newly_completed: Array[PhotoQuest] = []
+	for q in quests:
+		if SaveManager.completed_quest_ids.has(q.id):
+			continue
+		if q.is_satisfied(worn):
+			if SaveManager.mark_quest_completed(q.id):
+				newly_completed.append(q)
+	return newly_completed
