@@ -276,15 +276,15 @@ func _refresh_quest_card() -> void:
 
 	var is_done := SaveManager.completed_quest_ids.has(q.id)
 	if is_done:
+		# 舊存檔可能有「已完成未領取」的任務
 		_quest_title.text = "🌟 任務完成：%s" % q.title
 		_claim_btn.disabled = false
 		_claim_btn.text = "領取 %d ⭐" % q.reward_coins
 	else:
-		var have := mini(q.count_matching(ItemDatabase.get_worn_items()), q.min_count)
-		var progress := "" if q.required_tags.is_empty() else "（目前 %d/%d）" % [have, q.min_count]
-		_quest_title.text = "🌟 穿搭小任務：%s\n%s%s" % [q.title, q.describe_requirement(), progress]
+		var worn := ItemDatabase.get_worn_items()
+		_quest_title.text = "🌟 任務：%s（%s）\n%s，拍照自動領 %d ⭐" % [q.title, q.progress_text(worn), q.describe_requirement(), q.reward_coins]
 		_claim_btn.disabled = false
-		_claim_btn.text = "📷 前往拍照完成"
+		_claim_btn.text = "📷 去拍照"
 
 func _on_claim_quest() -> void:
 	var q := ItemDatabase.get_active_quest()

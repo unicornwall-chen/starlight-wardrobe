@@ -67,13 +67,15 @@ func _ready() -> void:
 		if pool:
 			pools.append(pool)
 
-	# v7：第一個是新手教學（拍任何照片），其餘需要靠盲盒收集才能達成
+	# v7.2：每穿一件有該標籤的衣服進度 +1；拍照時達成就自動領獎
 	quests = [
-		PhotoQuest.new("q_first", "拍下妳的第一張時尚封面", PackedStringArray([]), 0, 100),
-		PhotoQuest.new("q_pink", "粉色蝴蝶結夢幻造型", PackedStringArray(["pink", "bow"]), 3, 120),
-		PhotoQuest.new("q_sakura", "櫻花花仙子變身特輯", PackedStringArray(["sakura"]), 4, 150),
-		PhotoQuest.new("q_starry", "星海夜空舞會主角", PackedStringArray(["star"]), 4, 150),
-		PhotoQuest.new("q_sweet", "草莓奶油甜點屋女孩", PackedStringArray(["sweet", "red"]), 4, 150),
+		PhotoQuest.new("q_first", "拍下妳的第一張時尚封面", "", 0, 100),
+		PhotoQuest.new("q_pink", "粉紅甜心造型", "pink", 3, 150),
+		PhotoQuest.new("q_bow", "蝴蝶結小公主", "bow", 3, 150),
+		PhotoQuest.new("q_sakura", "櫻花花仙子變身", "sakura", 4, 200),
+		PhotoQuest.new("q_starry", "星海夜空舞會", "star", 4, 200),
+		PhotoQuest.new("q_sweet", "草莓甜點屋女孩", "sweet", 4, 200),
+		PhotoQuest.new("q_fantasy", "夢幻全開大明星", "fantasy", 5, 300),
 	]
 
 func _load_layer_offsets() -> void:
@@ -123,5 +125,12 @@ func evaluate_photo_quests() -> Array[PhotoQuest]:
 			continue
 		if q.is_satisfied(worn):
 			if SaveManager.mark_quest_completed(q.id):
+				# v7.2：達成就直接發星星，不用再去相冊按領取
+				SaveManager.claim_quest_reward(q.id, q.reward_coins)
 				newly_completed.append(q)
 	return newly_completed
+
+## 目前任務是否會把這件衣服算進去（衣櫥卡片上的🌟標記用）
+func item_counts_for_active_quest(item: ClothingItem) -> bool:
+	var q := get_active_quest()
+	return q != null and q.item_counts(item)

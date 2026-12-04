@@ -368,28 +368,34 @@ func _on_take_photo() -> void:
 	tw.tween_property(_flash_rect, "color:a", 0.0, 0.35)
 	tw.finished.connect(func(): _is_shooting = false)
 
-	# v7：評估任務；拍照獎勵每日前 3 張各 +50
+	# v7.2：評估任務（達成自動發星星）＋拍照獎勵每日前 5 張各 +50
 	var newly_done := ItemDatabase.evaluate_photo_quests()
 	var gained := SaveManager.try_award_photo()
-	if gained > 0:
+	var quest_coins := 0
+	var names: PackedStringArray = []
+	for q in newly_done:
+		quest_coins += q.reward_coins
+		names.append("「%s」" % q.title)
+	if gained > 0 or quest_coins > 0:
 		SfxManager.play("coin")
 
-	var reward_txt := ("+%d ⭐" % gained) if gained > 0 else "今天的拍照星星領完囉，明天再來！"
+	var photo_txt := ("拍照 +%d ⭐" % gained) if gained > 0 else "今天的拍照星星領完囉"
 	if newly_done.is_empty():
-		_quest_banner.text = "📸 2K 封面已存入相冊！%s" % reward_txt
+		var q := ItemDatabase.get_active_quest()
+		var hint := "" if q == null else "　任務進度：%s" % q.progress_text(ItemDatabase.get_worn_items())
+		_quest_banner.text = "📸 封面已存入相冊！%s%s" % [photo_txt, hint]
 	else:
-		_quest_banner.text = "🎉 完成任務「%s」！快去相冊領取 %d ⭐！" % [newly_done[0].title, newly_done[0].reward_coins]
+		_quest_banner.text = "🎉 完成任務%s！獲得 %d ⭐（%s）" % ["".join(names), quest_coins, photo_txt]
 
 func _update_quest_banner() -> void:
 	var q := ItemDatabase.get_active_quest()
 	if q == null:
 		_quest_banner.text = "🏆 所有穿搭任務都完成了！今天還能領 %d 次拍照星星" % SaveManager.photo_rewards_left_today()
 		return
-	if SaveManager.completed_quest_ids.has(q.id):
-		_quest_banner.text = "🎉 任務「%s」已完成，快去相冊領獎！" % q.title
-		return
-	var have := mini(q.count_matching(ItemDatabase.get_worn_items()), q.min_count)
-	if q.required_tags.is_empty():
-		_quest_banner.text = "🌟 穿搭小任務：%s（%s）" % [q.title, q.describe_requirement()]
+	var worn := ItemDatabase.get_worn_items()
+	if q.is_photo_only():
+		_quest_banner.text = "🌟 任務：%s → 拍照就完成，獎勵 %d ⭐" % [q.title, q.reward_coins]
+	elif q.is_satisfied(worn):
+		_quest_banner.text = "✅ 任務「%s」條件達成（%s）！按快門就能領 %d ⭐" % [q.title, q.progress_text(worn), q.reward_coins]
 	else:
-		_quest_banner.text = "🌟 %s：%s（%d/%d）" % [q.title, q.describe_requirement(), have, q.min_count]
+		_quest_banner.text = "🌟 任務：%s（%s）\n再穿 %d 件有🌟的衣服就能拍照領 %d ⭐" % [q.title, q.progress_text(worn), q.min_count - q.count_matching(worn), q.reward_coins]

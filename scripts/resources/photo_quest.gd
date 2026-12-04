@@ -1,8 +1,9 @@
 class_name PhotoQuest
 extends RefCounted
 
-## v7：任務改為「身上至少 min_count 件單品同時帶有 required_tags 全部標籤」
-## required_tags 為空時代表「拍任何一張照片」即完成（新手教學任務）
+## v7.2：任務＝「穿上 min_count 件帶有 tag 標籤的單品」
+## 每穿上一件符合的單品，進度就 +1（不必同時符合多個條件）
+## tag 為空代表「拍任何一張照片」即完成（新手教學任務）
 
 const TAG_NAMES := {
 	"pink": "粉色", "bow": "蝴蝶結", "sakura": "櫻花", "star": "星星",
@@ -11,40 +12,48 @@ const TAG_NAMES := {
 
 var id: String
 var title: String
-var required_tags: PackedStringArray
+var tag: String
 var min_count: int
 var reward_coins: int
 
-func _init(p_id: String, p_title: String, p_tags: PackedStringArray, p_min_count: int = 1, p_reward: int = 100) -> void:
+func _init(p_id: String, p_title: String, p_tag: String, p_min_count: int = 1, p_reward: int = 100) -> void:
 	id = p_id
 	title = p_title
-	required_tags = p_tags
+	tag = p_tag
 	min_count = p_min_count
 	reward_coins = p_reward
 
-## 計算目前穿著中有幾件符合
+func is_photo_only() -> bool:
+	return tag.is_empty()
+
+func tag_name() -> String:
+	return TAG_NAMES.get(tag, tag)
+
+## 這件衣服算不算這個任務
+func item_counts(item: ClothingItem) -> bool:
+	return item != null and not tag.is_empty() and item.theme_tags.has(tag)
+
+## 目前身上有幾件符合（最多顯示到 min_count）
 func count_matching(worn_items: Array[ClothingItem]) -> int:
-	if required_tags.is_empty():
+	if is_photo_only():
 		return min_count
 	var n := 0
 	for item in worn_items:
-		var ok := true
-		for t in required_tags:
-			if not item.theme_tags.has(t):
-				ok = false
-				break
-		if ok:
+		if item_counts(item):
 			n += 1
-	return n
+	return mini(n, min_count)
 
 func is_satisfied(worn_items: Array[ClothingItem]) -> bool:
 	return count_matching(worn_items) >= min_count
 
-## 給小朋友看的條件說明，例如「穿上 4 件櫻花單品」
+## 給小朋友看的條件說明，例如「穿上 3 件🌟櫻花衣服」
 func describe_requirement() -> String:
-	if required_tags.is_empty():
+	if is_photo_only():
 		return "拍下任何一張照片"
-	var names: PackedStringArray = []
-	for t in required_tags:
-		names.append(TAG_NAMES.get(t, t))
-	return "穿上 %d 件「%s」單品" % [min_count, "＋".join(names)]
+	return "穿上 %d 件「%s」衣服（衣櫥裡有🌟的都算）" % [min_count, tag_name()]
+
+## 進度文字，例如「櫻花 2/4」
+func progress_text(worn_items: Array[ClothingItem]) -> String:
+	if is_photo_only():
+		return "拍一張照片就完成"
+	return "%s %d/%d" % [tag_name(), count_matching(worn_items), min_count]

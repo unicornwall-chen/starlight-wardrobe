@@ -15,6 +15,8 @@ var _toast_tween: Tween
 var _left_panel: PanelContainer
 var _wardrobe_title: Label
 var _expr_buttons: Dictionary = {}
+var _quest_bar: PanelContainer
+var _quest_label: Label
 
 # v7.1：分類按鈕加上圖示，小朋友不識字也看得懂
 const CATEGORY_ICONS := {
@@ -130,12 +132,30 @@ func _build_ui() -> void:
 	_rig = CHARACTER_RIG_SCENE.instantiate()
 	_stage.add_child(_rig)
 
+	# v7.2：任務進度條（換衣服時即時更新）
+	_quest_bar = PanelContainer.new()
+	_quest_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_quest_bar.offset_left = 6
+	_quest_bar.offset_right = -6
+	_quest_bar.offset_top = 4
+	_quest_bar.z_index = PANEL_Z
+	_quest_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_bar.add_theme_stylebox_override("panel", UIStyle.make_tile_box(Color(1.0, 0.98, 0.88, 0.95), Color("#f0b429"), 3, 18, 8))
+	_stage.add_child(_quest_bar)
+	_quest_label = Label.new()
+	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_label.add_theme_font_size_override("font_size", 22)
+	_quest_label.add_theme_color_override("font_color", Color("#7a4a12"))
+	_quest_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_bar.add_child(_quest_label)
+
 	# 提示文字改放在頂部，絕不遮擋角色雙腳！
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_toast_label.offset_top = 6
+	_toast_label.offset_top = 96
 	_toast_label.z_index = PANEL_Z
 	_toast_label.add_theme_font_size_override("font_size", 26)
 	_toast_label.add_theme_color_override("font_color", Color.WHITE)
@@ -247,9 +267,32 @@ func _on_select_category(cat: ClothingItem.Category) -> void:
 	_selected_category = cat
 	_refresh_wardrobe()
 
+func _refresh_quest_bar() -> void:
+	var q := ItemDatabase.get_active_quest()
+	if q == null:
+		_quest_label.text = "🏆 穿搭任務全部完成！拍照和相冊每日禮物都還能領星星"
+		return
+	var worn := ItemDatabase.get_worn_items()
+	if q.is_photo_only():
+		_quest_label.text = "🌟 任務：%s → 去「封面拍照」按快門就完成（+%d ⭐）" % [q.title, q.reward_coins]
+	elif q.is_satisfied(worn):
+		_quest_label.text = "✅ %s 達成！去「封面拍照」按快門領 %d ⭐" % [q.progress_text(worn), q.reward_coins]
+	else:
+		_quest_label.text = "🌟 任務：%s（%s）\n穿上有🌟的衣服，每件 +1" % [q.title, q.progress_text(worn)]
+
 func _refresh_wardrobe() -> void:
+	_refresh_quest_bar()
+	var aq := ItemDatabase.get_active_quest()
 	for cat in _cat_buttons:
 		UIStyle.style_tile_button(_cat_buttons[cat], cat == _selected_category)
+		# 這個分類裡有「已擁有且算任務」的衣服 → 按鈕加🌟
+		var has_quest_item := false
+		if aq != null:
+			for it in ItemDatabase.get_items_by_category(cat):
+				if SaveManager.unlocked_ids.has(it.id) and aq.item_counts(it):
+					has_quest_item = true
+					break
+		_cat_buttons[cat].text = "%s\n%s%s" % [CATEGORY_ICONS[cat], CATEGORY_NAMES[cat], "🌟" if has_quest_item else ""]
 	_refresh_expr_buttons()
 
 	for child in _grid.get_children():
@@ -335,12 +378,14 @@ func _create_item_card(item: ClothingItem) -> Control:
 	top.add_theme_constant_override("separation", 4)
 	vbox.add_child(top)
 	top.add_child(_make_badge(item.get_rarity_name(), RARITY_BADGE[item.rarity] if unlocked else Color("#a898ac")))
+	if ItemDatabase.item_counts_for_active_quest(item):
+		top.add_child(_make_badge("🌟", Color("#f0b429")))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(spacer)
 	if equipped:
-		top.add_child(_make_badge("✔ 穿著", Color("#ff3d8f")))
+		top.add_child(_make_badge("✔", Color("#ff3d8f")))
 	elif is_new:
 		top.add_child(_make_badge("NEW", Color("#ff7a3d")))
 	elif not unlocked:

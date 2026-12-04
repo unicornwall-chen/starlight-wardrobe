@@ -13,7 +13,7 @@ const SSR_PITY_LIMIT := 5
 const SAVE_VERSION := 7
 # v7 經濟平衡：拍照獎勵每日上限、每日禮物一次
 const PHOTO_REWARD := 50
-const PHOTO_REWARDS_PER_DAY := 3
+const PHOTO_REWARDS_PER_DAY := 5
 const DAILY_GIFT_COINS := 100   # 每日禮物（相冊頁領取，一天一次）
 
 var star_coins: int = 300
