@@ -27,6 +27,13 @@ func _ready() -> void:
 	_on_viewport_resized()
 	switch_to("dress_up")
 
+	# v7.4：每秒檢查免費開箱補充
+	var regen_timer := Timer.new()
+	regen_timer.wait_time = 1.0
+	regen_timer.autostart = true
+	regen_timer.timeout.connect(SaveManager.tick_free_pulls)
+	add_child(regen_timer)
+
 ## 電腦端啟動時自動依螢幕可用高度調整視窗大小並置中（不影響網頁版與手機滿版）
 func _auto_fit_desktop_window() -> void:
 	if OS.has_feature("web") or OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):

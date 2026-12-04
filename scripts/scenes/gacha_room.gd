@@ -35,6 +35,12 @@ func _ready() -> void:
 	resized.connect(_layout_stage)
 	_refresh_ui()
 	call_deferred("_layout_stage")
+	# v7.4：每秒更新免費開箱倒數
+	var t := Timer.new()
+	t.wait_time = 1.0
+	t.autostart = true
+	t.timeout.connect(_refresh_pull_button)
+	add_child(t)
 
 func _current_pool() -> BlindBoxPool:
 	if ItemDatabase.pools.is_empty():
@@ -296,10 +302,7 @@ func _refresh_ui() -> void:
 	var remain_pity: int = SaveManager.get_pity_remaining(pool)
 	_pity_label.text = "本池再 %d 抽必出 SSR 🌟" % remain_pity
 
-	if SaveManager.free_pulls > 0:
-		_pull_btn.text = "🎁 免費開箱 (剩 %d 次)" % SaveManager.free_pulls
-	else:
-		_pull_btn.text = "🎁 開箱 (%d ⭐)" % pool.pull_cost
+	_refresh_pull_button()
 
 	var can_redeem := SaveManager.stardust >= SaveManager.STARDUST_EXCHANGE_COST and unowned > 0
 	_redeem_btn.disabled = not can_redeem
@@ -310,6 +313,18 @@ func _refresh_ui() -> void:
 	else:
 		_redeem_btn.text = "✨ 星塵 (%d/%d)" % [SaveManager.stardust, SaveManager.STARDUST_EXCHANGE_COST]
 
+func _refresh_pull_button() -> void:
+	var pool := _current_pool()
+	if pool == null or _pull_btn == null:
+		return
+	if SaveManager.free_pulls > 0:
+		_pull_btn.text = "🎁 免費開箱 (剩 %d 次)" % SaveManager.free_pulls
+	elif SaveManager.star_coins >= pool.pull_cost:
+		_pull_btn.text = "🎁 開箱 (%d ⭐)" % pool.pull_cost
+	else:
+		var sec := SaveManager.seconds_to_next_free_pull()
+		_pull_btn.text = "⏳ %02d:%02d 後免費開箱" % [sec / 60, sec % 60] if sec >= 0 else "🎁 開箱 (%d ⭐)" % pool.pull_cost
+
 func _on_pull_requested() -> void:
 	if _is_animating:
 		return
@@ -318,8 +333,9 @@ func _on_pull_requested() -> void:
 	if not res.get("ok", false):
 		if res.get("error") == "NOT_ENOUGH_COINS":
 			SfxManager.play("click")
-			_reward_status.text = "⭐ 星星幣不夠囉！去攝影棚拍美照就能領星星！"
-			_reward_name.text = "拍照領取任務獎勵"
+			var sec := SaveManager.seconds_to_next_free_pull()
+			_reward_status.text = "⭐ 星星不夠囉！\n換一套「新搭配」去拍照，每套 +%d ⭐" % SaveManager.NEW_STYLE_REWARD
+			_reward_name.text = ("或等 %d 分鐘，會送 1 次免費開箱 🎁" % ceili(sec / 60.0)) if sec >= 0 else "去攝影棚拍新造型吧！"
 			_reward_icon.texture = load("res://assets/ui/gift_box.png")
 			_equip_btn.visible = false
 			_reward_panel.visible = true

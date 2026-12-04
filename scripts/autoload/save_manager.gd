@@ -14,6 +14,11 @@ const SAVE_VERSION := 7
 # v7 經濟平衡：拍照獎勵每日上限、每日禮物一次
 const PHOTO_REWARD := 50
 const PHOTO_REWARDS_PER_DAY := 5
+# v7.4 防卡關：新造型拍照獎勵（不限次數，但同一套搭配只給一次）＋免費開箱自動補充
+const NEW_STYLE_REWARD := 50
+const MAX_STYLE_RECORDS := 2000
+const FREE_PULL_REGEN_SEC := 600      # 每 10 分鐘補 1 次免費開箱
+const FREE_PULL_REGEN_CAP := 3        # 自動補充最多存到 3 次
 const DAILY_GIFT_COINS := 100   # 每日禮物（相冊頁領取，一天一次）
 
 var star_coins: int = 300
@@ -23,6 +28,8 @@ var pity_by_pool: Dictionary = {}   # v7：保底各池分開計算 { pool_id: �
 var photo_reward_date: String = ""
 var photo_rewards_today: int = 0
 var daily_gift_date: String = ""
+var photo_styles: Array[String] = []   # 拍過的搭配（衣服組合簽名）
+var free_pull_anchor: float = 0.0      # 免費開箱補充計時起點（unix 秒）
 var current_expression: String = "smile"
 
 var unlocked_ids: Array[String] = []
@@ -34,6 +41,7 @@ var claimed_quest_ids: Array[String] = []
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ALBUM_DIR)
 	load_game()
+	tick_free_pulls()
 	# 首次啟動贈送基礎起始配件，確保一進入試衣間就有造型可互動
 	if unlocked_ids.is_empty():
 		unlocked_ids = ["sakura_hair", "sakura_dress", "sakura_shoes", "sakura_wand", "sakura_necklace", "strawberry_hair", "bonus_cat_ears", "bonus_pearl"]
@@ -155,6 +163,52 @@ func add_star_coins(amount: int) -> void:
 	save_game()
 	currency_changed.emit(star_coins, stardust, free_pulls)
 
+## 目前搭配的簽名（只看衣服，不看背景）
+func current_style_signature() -> String:
+	var ids: PackedStringArray = []
+	for key in current_outfit:
+		ids.append(str(current_outfit[key]))
+	ids.sort()
+	return "|".join(ids)
+
+func is_new_style() -> bool:
+	return not photo_styles.has(current_style_signature())
+
+## 拍照時呼叫：新搭配 +50（回傳獲得數量）
+func try_award_new_style() -> int:
+	var sig := current_style_signature()
+	if sig.is_empty() or photo_styles.has(sig):
+		return 0
+	photo_styles.append(sig)
+	if photo_styles.size() > MAX_STYLE_RECORDS:
+		photo_styles.remove_at(0)
+	add_star_coins(NEW_STYLE_REWARD)
+	return NEW_STYLE_REWARD
+
+## 免費開箱自動補充（低於 3 次時每 10 分鐘 +1）
+func tick_free_pulls() -> void:
+	var now := Time.get_unix_time_from_system()
+	if free_pulls >= FREE_PULL_REGEN_CAP:
+		free_pull_anchor = now
+		return
+	if free_pull_anchor <= 0.0:
+		free_pull_anchor = now
+	var gained := int((now - free_pull_anchor) / FREE_PULL_REGEN_SEC)
+	if gained > 0:
+		free_pulls = mini(FREE_PULL_REGEN_CAP, free_pulls + gained)
+		free_pull_anchor += gained * FREE_PULL_REGEN_SEC
+		if free_pulls >= FREE_PULL_REGEN_CAP:
+			free_pull_anchor = now
+		save_game()
+		currency_changed.emit(star_coins, stardust, free_pulls)
+
+## 距離下次免費開箱還有幾秒（已滿回傳 -1）
+func seconds_to_next_free_pull() -> int:
+	if free_pulls >= FREE_PULL_REGEN_CAP:
+		return -1
+	var now := Time.get_unix_time_from_system()
+	return maxi(0, int(free_pull_anchor + FREE_PULL_REGEN_SEC - now))
+
 static func _today() -> String:
 	return Time.get_date_string_from_system()
 
@@ -212,6 +266,8 @@ func save_game() -> void:
 		"photo_reward_date": photo_reward_date,
 		"photo_rewards_today": photo_rewards_today,
 		"daily_gift_date": daily_gift_date,
+		"photo_styles": photo_styles,
+		"free_pull_anchor": free_pull_anchor,
 		"current_expression": current_expression,
 		"unlocked_ids": unlocked_ids,
 		"new_item_ids": new_item_ids,
@@ -241,6 +297,11 @@ func load_game() -> void:
 	photo_reward_date = str(parsed.get("photo_reward_date", ""))
 	photo_rewards_today = int(parsed.get("photo_rewards_today", 0))
 	daily_gift_date = str(parsed.get("daily_gift_date", ""))
+	photo_styles = _to_str_array(parsed.get("photo_styles", []))
+	free_pull_anchor = float(parsed.get("free_pull_anchor", 0.0))
+	# 舊存檔（v7.3 以前）沒有補充計時：更新後立刻送 1 次免費開箱，避免卡關
+	if not parsed.has("free_pull_anchor"):
+		free_pull_anchor = Time.get_unix_time_from_system() - FREE_PULL_REGEN_SEC
 	current_expression = str(parsed.get("current_expression", "smile"))
 	var raw_outfit = parsed.get("current_outfit", {})
 	current_outfit = raw_outfit if typeof(raw_outfit) == TYPE_DICTIONARY else {}

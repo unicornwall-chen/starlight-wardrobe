@@ -295,7 +295,7 @@ func _on_select_category(cat: ClothingItem.Category) -> void:
 func _refresh_quest_bar() -> void:
 	var q := ItemDatabase.get_active_quest()
 	if q == null:
-		_quest_label.text = "🏆 穿搭任務全部完成！拍照和每日禮物都還能領星星"
+		_quest_label.text = "🏆 穿搭任務全部完成！" + ("\n📷 這套是新造型，拍照 +%d ⭐" % SaveManager.NEW_STYLE_REWARD if SaveManager.is_new_style() else "\n換件衣服就是新造型，拍照 +%d ⭐" % SaveManager.NEW_STYLE_REWARD)
 		_quest_btn.visible = false
 		return
 	_quest_btn.visible = true
@@ -307,6 +307,9 @@ func _refresh_quest_bar() -> void:
 		_quest_label.text = "✅ %s 達成！拍照就能領 %d ⭐" % [q.progress_text(worn), q.reward_coins]
 	else:
 		_quest_label.text = "🌟 任務：%s（%s）　有🌟的衣服每件 +1" % [q.title, q.progress_text(worn)]
+	# v7.4：提示新造型拍照也能拿星星
+	if SaveManager.is_new_style():
+		_quest_label.text += "\n📷 這套是新造型，拍照 +%d ⭐" % SaveManager.NEW_STYLE_REWARD
 	_quest_btn.text = "📷 去拍照領獎" if go_photo else "✨ 一鍵穿搭"
 	UIStyle.style_candy_button(_quest_btn, Color("#ff68aa") if go_photo else Color("#f0a020"))
 
