@@ -13,23 +13,24 @@ const SAFE_STICKER_SLOTS: Array[Vector2] = [
 	Vector2(256, 1638), Vector2(1280, 1638),
 ]
 
+# [名稱, 圖片, 縮圖]（v7.1：選項改用縮圖方塊）
 const BACKGROUNDS := [
-	["櫻花庭院", "res://assets/studio/backgrounds/bg_sakura.png"],
-	["星月城堡", "res://assets/studio/backgrounds/bg_starry.png"],
-	["草莓甜點屋", "res://assets/studio/backgrounds/bg_strawberry.png"],
-	["雲端彩虹", "res://assets/studio/backgrounds/bg_rainbow.png"],
+	["櫻花庭院", "res://assets/studio/backgrounds/bg_sakura.png", "res://assets/studio/thumbs/bg_sakura_thumb.png"],
+	["星月城堡", "res://assets/studio/backgrounds/bg_starry.png", "res://assets/studio/thumbs/bg_starry_thumb.png"],
+	["草莓甜點", "res://assets/studio/backgrounds/bg_strawberry.png", "res://assets/studio/thumbs/bg_strawberry_thumb.png"],
+	["雲端彩虹", "res://assets/studio/backgrounds/bg_rainbow.png", "res://assets/studio/thumbs/bg_rainbow_thumb.png"],
 ]
 
 const FRAMES := [
-	["時尚雜誌", "res://assets/studio/frames/frame_magazine.png"],
-	["夢幻拍立得", "res://assets/studio/frames/frame_polaroid.png"],
-	["蕾絲花邊", "res://assets/studio/frames/frame_lace.png"],
+	["時尚雜誌", "res://assets/studio/frames/frame_magazine.png", "res://assets/studio/thumbs/frame_magazine_thumb.png"],
+	["拍立得", "res://assets/studio/frames/frame_polaroid.png", "res://assets/studio/thumbs/frame_polaroid_thumb.png"],
+	["蕾絲花邊", "res://assets/studio/frames/frame_lace.png", "res://assets/studio/thumbs/frame_lace_thumb.png"],
 ]
 
 const FILTERS := [
-	["無濾鏡", ""],
-	["星光濾鏡", "res://assets/studio/filters/filter_sparkles.png"],
-	["夢幻泡泡", "res://assets/studio/filters/filter_bubbles.png"],
+	["無濾鏡", "", "res://assets/studio/thumbs/bg_sakura_thumb.png"],
+	["星光", "res://assets/studio/filters/filter_sparkles.png", "res://assets/studio/thumbs/filter_sparkles_thumb.png"],
+	["泡泡", "res://assets/studio/filters/filter_bubbles.png", "res://assets/studio/thumbs/filter_bubbles_thumb.png"],
 ]
 
 const STICKERS := [
@@ -48,7 +49,15 @@ var _filter_sprite: Sprite2D
 var _stickers_root: Node2D
 var _frame_sprite: Sprite2D
 var _flash_rect: ColorRect
-var _option_row: HBoxContainer
+var _option_row: HFlowContainer
+var _tab_buttons: Dictionary = {}
+var _preview_rect: TextureRect
+var _hint_label: Label
+var _current_bg: String = ""
+var _current_frame: String = ""
+var _current_filter: String = ""
+var _drag_sticker: Sprite2D = null
+var _drag_offset: Vector2 = Vector2.ZERO
 var _quest_banner: Label
 var _next_slot_idx: int = 0
 var _current_tab: String = "bg"
@@ -76,7 +85,8 @@ func _build_ui() -> void:
 	_bg_sprite = Sprite2D.new()
 	_bg_sprite.z_index = 0
 	_bg_sprite.centered = false
-	_bg_sprite.texture = load(BACKGROUNDS[0][1])
+	_current_bg = BACKGROUNDS[0][1]
+	_bg_sprite.texture = load(_current_bg)
 	_sub_viewport.add_child(_bg_sprite)
 
 	var rig: CharacterRig = CHARACTER_RIG_SCENE.instantiate()
@@ -90,7 +100,8 @@ func _build_ui() -> void:
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_filter_sprite.material = add_mat
-	_filter_sprite.texture = load(FILTERS[1][1])
+	_current_filter = FILTERS[1][1]
+	_filter_sprite.texture = load(_current_filter)
 	_sub_viewport.add_child(_filter_sprite)
 
 	_stickers_root = Node2D.new()
@@ -100,7 +111,8 @@ func _build_ui() -> void:
 	_frame_sprite = Sprite2D.new()
 	_frame_sprite.z_index = 120
 	_frame_sprite.centered = false
-	_frame_sprite.texture = load(FRAMES[0][1])
+	_current_frame = FRAMES[0][1]
+	_frame_sprite.texture = load(_current_frame)
 	_sub_viewport.add_child(_frame_sprite)
 
 	var root_v := VBoxContainer.new()
@@ -129,39 +141,49 @@ func _build_ui() -> void:
 	aspect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_v.add_child(aspect)
 
-	var preview_rect := TextureRect.new()
-	preview_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview_rect.texture = _sub_viewport.get_texture()
-	aspect.add_child(preview_rect)
+	_preview_rect = TextureRect.new()
+	_preview_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preview_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_rect.texture = _sub_viewport.get_texture()
+	# v7.1：在預覽上直接拖曳貼紙；拖到畫面外就刪除
+	_preview_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	_preview_rect.gui_input.connect(_on_preview_input)
+	aspect.add_child(_preview_rect)
 
 	# Category Tabs for Studio Customization
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 12)
 	root_v.add_child(tabs)
 
-	for pair in [["🌸 夢幻背景", "bg"], ["🖼 雜誌相框", "frame"], ["✨ 魔法濾鏡", "filter"], ["🧸 可愛貼紙", "sticker"]]:
+	for pair in [["🌸 背景", "bg"], ["🖼 相框", "frame"], ["✨ 濾鏡", "filter"], ["🧸 貼紙", "sticker"]]:
 		var b := Button.new()
 		b.text = pair[0]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 72)
-		UIStyle.style_candy_button(b, Color("#c794f8"))
+		b.add_theme_font_size_override("font_size", 28)
 		b.pressed.connect(func():
 			SfxManager.play("click")
 			_populate_options(pair[1])
 		)
 		tabs.add_child(b)
+		_tab_buttons[pair[1]] = b
 
-	# Horizontal Scrollable Options Strip
-	var opt_scroll := ScrollContainer.new()
-	opt_scroll.custom_minimum_size = Vector2(0, 128)
-	root_v.add_child(opt_scroll)
+	# v7.1：選項改為縮圖方塊、自動換行，不需要左右滑動
+	_option_row = HFlowContainer.new()
+	_option_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	_option_row.add_theme_constant_override("h_separation", 12)
+	_option_row.add_theme_constant_override("v_separation", 10)
+	root_v.add_child(_option_row)
 
-	_option_row = HBoxContainer.new()
-	_option_row.add_theme_constant_override("separation", 14)
-	opt_scroll.add_child(_option_row)
+	_hint_label = Label.new()
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_label.add_theme_font_size_override("font_size", 22)
+	_hint_label.add_theme_color_override("font_color", Color("#7a3f73"))
+	_hint_label.text = "👆 在照片上按住貼紙就能拖曳，拖到照片外面可以刪除"
+	_hint_label.visible = false
+	root_v.add_child(_hint_label)
 
 	# Bottom Action Buttons
 	var bottom := HBoxContainer.new()
@@ -199,34 +221,101 @@ func _build_ui() -> void:
 
 func _populate_options(tab: String) -> void:
 	_current_tab = tab
+	for key in _tab_buttons:
+		UIStyle.style_tile_button(_tab_buttons[key], key == tab, Color("#b77cf2"))
 	for c in _option_row.get_children():
 		c.queue_free()
+	_hint_label.visible = (tab == "sticker")
 
 	match tab:
 		"bg":
-			for pair in BACKGROUNDS:
-				_add_opt_btn(pair[0], func(): _bg_sprite.texture = load(pair[1]))
+			for row in BACKGROUNDS:
+				_add_opt_btn(row[0], row[2], row[1] == _current_bg, func():
+					_current_bg = row[1]
+					_bg_sprite.texture = load(row[1])
+				)
 		"frame":
-			for pair in FRAMES:
-				_add_opt_btn(pair[0], func(): _frame_sprite.texture = load(pair[1]))
+			for row in FRAMES:
+				_add_opt_btn(row[0], row[2], row[1] == _current_frame, func():
+					_current_frame = row[1]
+					_frame_sprite.texture = load(row[1])
+				)
 		"filter":
-			for pair in FILTERS:
-				_add_opt_btn(pair[0], func(): _filter_sprite.texture = null if str(pair[1]).is_empty() else load(pair[1]))
+			for row in FILTERS:
+				_add_opt_btn(row[0], row[2], row[1] == _current_filter, func():
+					_current_filter = row[1]
+					_filter_sprite.texture = null if str(row[1]).is_empty() else load(row[1])
+				)
 		"sticker":
-			_add_opt_btn("🧹 清除貼紙", _clear_stickers)
 			for pair in STICKERS:
-				_add_opt_btn("＋ " + pair[0], func(): _add_sticker_safe(pair[1]))
+				_add_opt_btn(pair[0], pair[1], false, func(): _add_sticker_safe(pair[1]), false)
+			_add_opt_btn("全部清除", "", false, _clear_stickers, false)
 
-func _add_opt_btn(label_text: String, cb: Callable) -> void:
+## 縮圖方塊按鈕；keep_selection=true 時點選後會標示目前選中的項目
+func _add_opt_btn(label_text: String, thumb_path: String, selected: bool, cb: Callable, keep_selection: bool = true) -> void:
 	var btn := Button.new()
 	btn.text = label_text
-	btn.custom_minimum_size = Vector2(200, 96)
-	UIStyle.style_candy_button(btn, Color("#ff98cc"))
+	btn.custom_minimum_size = Vector2(124, 150)
+	btn.add_theme_font_size_override("font_size", 22)
+	btn.clip_text = true
+	if not thumb_path.is_empty():
+		btn.icon = load(thumb_path)
+		btn.expand_icon = true
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	else:
+		btn.text = "🧹\n" + label_text
+	UIStyle.style_tile_button(btn, selected)
 	btn.pressed.connect(func():
 		SfxManager.play("click")
 		cb.call()
+		if keep_selection:
+			_populate_options(_current_tab)
 	)
 	_option_row.add_child(btn)
+
+## 預覽座標 → 2K 畫布座標
+func _preview_to_studio(local_pos: Vector2) -> Vector2:
+	var rs := _preview_rect.size
+	if rs.x <= 0.0 or rs.y <= 0.0:
+		return Vector2.ZERO
+	return Vector2(local_pos.x / rs.x * STUDIO_SIZE.x, local_pos.y / rs.y * STUDIO_SIZE.y)
+
+func _sticker_at(p: Vector2) -> Sprite2D:
+	var kids := _stickers_root.get_children()
+	for i in range(kids.size() - 1, -1, -1):
+		var sp := kids[i] as Sprite2D
+		if sp == null or sp.is_queued_for_deletion() or sp.texture == null:
+			continue
+		var half := sp.texture.get_size() * sp.scale.x * 0.5
+		var r := Rect2(sp.position - half, half * 2.0).grow(30.0)
+		if r.has_point(p):
+			return sp
+	return null
+
+func _on_preview_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		var p := _preview_to_studio(ev.position)
+		if ev.pressed:
+			_drag_sticker = _sticker_at(p)
+			if _drag_sticker:
+				_drag_offset = _drag_sticker.position - p
+				_stickers_root.move_child(_drag_sticker, -1)
+				_drag_sticker.scale = Vector2(0.56, 0.56)
+				accept_event()
+		elif _drag_sticker:
+			var inside := Rect2(Vector2.ZERO, Vector2(STUDIO_SIZE)).grow(-40.0).has_point(_drag_sticker.position)
+			if inside:
+				_drag_sticker.scale = Vector2(0.5, 0.5)
+				SfxManager.play("equip")
+			else:
+				_drag_sticker.queue_free()
+				SfxManager.play("click")
+			_drag_sticker = null
+			accept_event()
+	elif ev is InputEventMouseMotion and _drag_sticker:
+		_drag_sticker.position = _preview_to_studio(ev.position) + _drag_offset
+		accept_event()
 
 func _add_sticker_safe(tex_path: String) -> void:
 	var slot := SAFE_STICKER_SLOTS[_next_slot_idx % SAFE_STICKER_SLOTS.size()]
@@ -245,13 +334,16 @@ func _clear_stickers() -> void:
 
 func _on_random_decor() -> void:
 	SfxManager.play("equip")
-	_bg_sprite.texture = load(BACKGROUNDS.pick_random()[1])
-	_frame_sprite.texture = load(FRAMES.pick_random()[1])
-	var fl: String = str(FILTERS.pick_random()[1])
-	_filter_sprite.texture = null if fl.is_empty() else load(fl)
+	_current_bg = BACKGROUNDS.pick_random()[1]
+	_bg_sprite.texture = load(_current_bg)
+	_current_frame = FRAMES.pick_random()[1]
+	_frame_sprite.texture = load(_current_frame)
+	_current_filter = str(FILTERS.pick_random()[1])
+	_filter_sprite.texture = null if _current_filter.is_empty() else load(_current_filter)
 	_clear_stickers()
 	for i in 4:
 		_add_sticker_safe(STICKERS.pick_random()[1])
+	_populate_options(_current_tab)
 
 func _on_take_photo() -> void:
 	if _is_shooting:

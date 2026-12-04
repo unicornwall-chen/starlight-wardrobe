@@ -25,6 +25,8 @@ enum GripSide {
 @export var rarity: Rarity = Rarity.R
 @export var grip_side: GripSide = GripSide.NONE
 @export var theme_tags: PackedStringArray = []
+## 鞋子專用：從原畫布這個 y 座標以下，只顯示被鞋子蓋到的皮膚（-1 = 不遮）
+@export var body_mask_from_y: float = -1.0
 
 @export_group("美術貼圖")
 @export var icon_texture: Texture2D

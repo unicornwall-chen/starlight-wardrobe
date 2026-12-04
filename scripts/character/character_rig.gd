@@ -23,6 +23,7 @@ var _expr_textures: Dictionary = {}
 var _grip_left_tex: Texture2D
 var _grip_right_tex: Texture2D
 var _ssr_material: ShaderMaterial
+var _feet_mask_material: ShaderMaterial
 var _breath_time: float = 0.0
 var _blink_timer: float = 3.2
 var _is_blinking: bool = false
@@ -44,6 +45,9 @@ func _ready() -> void:
 
 	# v7：圖層已裁切成只剩內容範圍，依 layer_offsets.json 補回原本位置
 	_put(base_body_layer, base_body_layer.texture)
+	_feet_mask_material = ShaderMaterial.new()
+	_feet_mask_material.shader = load("res://shaders/body_feet_mask.gdshader")
+	base_body_layer.material = _feet_mask_material
 	_put(arms_fg_layer, arms_fg_layer.texture)
 
 	_setup_particles()
@@ -56,6 +60,28 @@ func _ready() -> void:
 func _put(layer: Sprite2D, tex: Texture2D) -> void:
 	layer.texture = tex
 	layer.offset = ItemDatabase.get_layer_offset(tex)
+
+const CANVAS_CENTER := Vector2(720, 1080)
+
+## 貼圖左上角在 1440x2160 原畫布中的座標（已含裁切位移）
+func _canvas_origin(tex: Texture2D) -> Vector2:
+	return ItemDatabase.get_layer_offset(tex) - tex.get_size() * 0.5 + CANVAS_CENTER
+
+## v7.1：穿鞋時遮掉露在鞋外的腳趾
+func _update_feet_mask(shoe: ClothingItem) -> void:
+	if _feet_mask_material == null:
+		return
+	var body_tex := base_body_layer.texture
+	if shoe == null or shoe.wear_texture == null or shoe.body_mask_from_y < 0.0 or body_tex == null:
+		_feet_mask_material.set_shader_parameter("mask_enabled", false)
+		return
+	_feet_mask_material.set_shader_parameter("mask_enabled", true)
+	_feet_mask_material.set_shader_parameter("shoe_tex", shoe.wear_texture)
+	_feet_mask_material.set_shader_parameter("body_origin", _canvas_origin(body_tex))
+	_feet_mask_material.set_shader_parameter("body_size", body_tex.get_size())
+	_feet_mask_material.set_shader_parameter("shoe_origin", _canvas_origin(shoe.wear_texture))
+	_feet_mask_material.set_shader_parameter("shoe_size", shoe.wear_texture.get_size())
+	_feet_mask_material.set_shader_parameter("zone_y", shoe.body_mask_from_y)
 
 func set_adaptive_scale(new_scale: Vector2) -> void:
 	_base_scale = new_scale
@@ -112,6 +138,7 @@ func sync_from_save(with_fx: bool = false) -> void:
 	for layer in clearable:
 		_put(layer, null)
 		layer.material = null
+	_update_feet_mask(null)
 
 	for key in SaveManager.current_outfit:
 		var item := ItemDatabase.get_item(str(SaveManager.current_outfit[key]))
@@ -148,6 +175,7 @@ func _clear_category(category_key: String) -> void:
 			dress_back_layer.material = null
 		"SHOES":
 			_put(shoes_layer, null)
+			_update_feet_mask(null)
 		"WINGS":
 			_put(wings_layer, null)
 			wings_layer.material = null
@@ -179,6 +207,7 @@ func _apply_item_to_layers(item: ClothingItem) -> void:
 		ClothingItem.Category.SHOES:
 			_put(shoes_layer, item.wear_texture)
 			shoes_layer.material = mat
+			_update_feet_mask(item)
 		ClothingItem.Category.WINGS:
 			_put(wings_layer, item.wear_texture)
 			wings_layer.material = mat

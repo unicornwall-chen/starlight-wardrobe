@@ -11,5 +11,6 @@ item_name = "粉彩緞帶芭蕾鞋"
 category = 2
 rarity = 0
 theme_tags = PackedStringArray("pink", "bow")
+body_mask_from_y = 1790.0
 icon_texture = ExtResource("2_icon")
 wear_texture = ExtResource("3_wear")

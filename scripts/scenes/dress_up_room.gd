@@ -12,6 +12,22 @@ var _grid: GridContainer
 var _cat_buttons: Dictionary = {}
 var _toast_label: Label
 var _toast_tween: Tween
+var _left_panel: PanelContainer
+var _wardrobe_title: Label
+var _expr_buttons: Dictionary = {}
+
+# v7.1：分類按鈕加上圖示，小朋友不識字也看得懂
+const CATEGORY_ICONS := {
+	ClothingItem.Category.HAIR: "💇",
+	ClothingItem.Category.DRESS: "👗",
+	ClothingItem.Category.SHOES: "👠",
+	ClothingItem.Category.WINGS: "🦋",
+	ClothingItem.Category.ACCESSORY: "👑",
+	ClothingItem.Category.NECKLACE: "📿",
+	ClothingItem.Category.HANDHELD: "👜",
+}
+# 側欄要蓋在角色上方（角色圖層 z 最高到 95）
+const PANEL_Z := 200
 
 const CATEGORY_NAMES := {
 	ClothingItem.Category.HAIR: "髮型",
@@ -52,41 +68,57 @@ func _build_ui() -> void:
 	main_row.add_theme_constant_override("separation", 8)
 	add_child(main_row)
 
-	# 1. Left Category Column (Compact width to maximize center character showcase!)
+	# 1. Left Category Column（v7.1：實心面板＋圖示按鈕，選中狀態更明顯）
+	_left_panel = PanelContainer.new()
+	_left_panel.z_index = PANEL_Z
+	_left_panel.custom_minimum_size = Vector2(146, 0)
+	_left_panel.add_theme_stylebox_override("panel", UIStyle.make_panel_box(Color(1.0, 0.95, 0.99, 0.94), Color("#d48ec8"), 24))
+	main_row.add_child(_left_panel)
+
 	_left_scroll = ScrollContainer.new()
-	_left_scroll.custom_minimum_size = Vector2(122, 0)
 	_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_left_scroll.z_index = 2
-	main_row.add_child(_left_scroll)
+	_left_panel.add_child(_left_scroll)
 
 	var left_col := VBoxContainer.new()
 	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_col.add_theme_constant_override("separation", 9)
+	left_col.add_theme_constant_override("separation", 10)
 	_left_scroll.add_child(left_col)
 
 	for cat in CATEGORY_NAMES:
 		var btn := Button.new()
-		btn.text = CATEGORY_NAMES[cat]
-		btn.custom_minimum_size = Vector2(110, 68)
-		btn.add_theme_font_size_override("font_size", 24)
-		btn.pressed.connect(_on_select_category.bind(cat))
+		btn.text = "%s\n%s" % [CATEGORY_ICONS[cat], CATEGORY_NAMES[cat]]
+		btn.custom_minimum_size = Vector2(112, 100)
+		btn.add_theme_font_size_override("font_size", 26)
+		UIStyle.enable_drag_scroll(btn)
+		btn.pressed.connect(func():
+			if UIStyle.was_tap(btn):
+				_on_select_category(cat)
+		)
 		left_col.add_child(btn)
 		_cat_buttons[cat] = btn
 
-	var sep := HSeparator.new()
-	left_col.add_child(sep)
+	var expr_title := Label.new()
+	expr_title.text = "表情"
+	expr_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	expr_title.add_theme_font_size_override("font_size", 22)
+	expr_title.add_theme_color_override("font_color", Color("#8a4a84"))
+	left_col.add_child(expr_title)
 
-	for pair in [["😊微笑", "smile"], ["😉眨眼", "blink"], ["🤩星星", "star"]]:
+	for pair in [["😊", "smile"], ["😉", "blink"], ["🤩", "star"]]:
 		var ebtn := Button.new()
 		ebtn.text = pair[0]
-		ebtn.custom_minimum_size = Vector2(110, 58)
-		ebtn.add_theme_font_size_override("font_size", 22)
-		UIStyle.style_candy_button(ebtn, Color("#c79ef8"))
+		ebtn.custom_minimum_size = Vector2(112, 70)
+		ebtn.add_theme_font_size_override("font_size", 38)
+		UIStyle.enable_drag_scroll(ebtn)
 		ebtn.pressed.connect(func():
+			if not UIStyle.was_tap(ebtn):
+				return
 			SfxManager.play("equip")
 			SaveManager.set_expression(pair[1])
+			_refresh_expr_buttons()
 		)
 		left_col.add_child(ebtn)
+		_expr_buttons[pair[1]] = ebtn
 
 	# 2. Center Hero Character Showcase (Large scale, full head-to-toe visibility!)
 	_stage = Control.new()
@@ -104,7 +136,7 @@ func _build_ui() -> void:
 	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_toast_label.offset_top = 6
-	_toast_label.z_index = 5
+	_toast_label.z_index = PANEL_Z
 	_toast_label.add_theme_font_size_override("font_size", 26)
 	_toast_label.add_theme_color_override("font_color", Color.WHITE)
 	_toast_label.add_theme_color_override("font_outline_color", Color("#7c4680"))
@@ -113,20 +145,20 @@ func _build_ui() -> void:
 
 	# 3. Right Wardrobe Panel (Sleek semi-translucent glass panel so character stands out!)
 	_wardrobe_panel = PanelContainer.new()
-	_wardrobe_panel.custom_minimum_size = Vector2(288, 0)
-	_wardrobe_panel.z_index = 2
-	_wardrobe_panel.add_theme_stylebox_override("panel", UIStyle.make_panel_box(Color(1.0, 0.94, 0.99, 0.84), Color("#d48ec8"), 26))
+	_wardrobe_panel.custom_minimum_size = Vector2(300, 0)
+	_wardrobe_panel.z_index = PANEL_Z
+	_wardrobe_panel.add_theme_stylebox_override("panel", UIStyle.make_panel_box(Color(1.0, 0.95, 0.99, 0.94), Color("#d48ec8"), 26))
 	main_row.add_child(_wardrobe_panel)
 
 	var w_vbox := VBoxContainer.new()
 	w_vbox.add_theme_constant_override("separation", 10)
 	_wardrobe_panel.add_child(w_vbox)
 
-	var w_title := Label.new()
-	w_title.text = "👗 衣櫥配件"
-	w_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	w_title.add_theme_font_size_override("font_size", 28)
-	w_vbox.add_child(w_title)
+	_wardrobe_title = Label.new()
+	_wardrobe_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wardrobe_title.add_theme_font_size_override("font_size", 28)
+	_wardrobe_title.add_theme_color_override("font_color", Color("#6b3466"))
+	w_vbox.add_child(_wardrobe_title)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -135,8 +167,8 @@ func _build_ui() -> void:
 
 	_grid = GridContainer.new()
 	_grid.columns = 2
-	_grid.add_theme_constant_override("h_separation", 8)
-	_grid.add_theme_constant_override("v_separation", 10)
+	_grid.add_theme_constant_override("h_separation", 10)
+	_grid.add_theme_constant_override("v_separation", 12)
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_grid)
 
@@ -155,7 +187,7 @@ func _build_ui() -> void:
 	bottom_bar.offset_right = -20
 	bottom_bar.offset_top = -112
 	bottom_bar.offset_bottom = -14
-	bottom_bar.z_index = 3
+	bottom_bar.z_index = PANEL_Z
 	bottom_bar.add_theme_constant_override("separation", 16)
 	add_child(bottom_bar)
 
@@ -191,7 +223,7 @@ func _update_responsive_layout() -> void:
 		if _grid.columns != 2:
 			_grid.columns = 2
 	else:
-		_wardrobe_panel.custom_minimum_size.x = clampf(w * 0.27, 256.0, 310.0)
+		_wardrobe_panel.custom_minimum_size.x = clampf(w * 0.30, 280.0, 340.0)
 		if _grid.columns != 2:
 			_grid.columns = 2
 	call_deferred("_fit_character_to_stage")
@@ -217,15 +249,59 @@ func _on_select_category(cat: ClothingItem.Category) -> void:
 
 func _refresh_wardrobe() -> void:
 	for cat in _cat_buttons:
-		var is_sel: bool = (cat == _selected_category)
-		UIStyle.style_candy_button(_cat_buttons[cat], Color("#ff74b4") if is_sel else Color("#f8b6d8"))
+		UIStyle.style_tile_button(_cat_buttons[cat], cat == _selected_category)
+	_refresh_expr_buttons()
 
 	for child in _grid.get_children():
 		child.queue_free()
 
 	var items := ItemDatabase.get_items_by_category(_selected_category)
+	var owned := 0
 	for item in items:
+		if SaveManager.unlocked_ids.has(item.id):
+			owned += 1
+	_wardrobe_title.text = "%s %s（%d/%d）" % [CATEGORY_ICONS[_selected_category], CATEGORY_NAMES[_selected_category], owned, items.size()]
+
+	# 已擁有的排前面，方便小朋友找
+	var sorted_items := items.duplicate()
+	sorted_items.sort_custom(func(a: ClothingItem, b: ClothingItem) -> bool:
+		var ua := SaveManager.unlocked_ids.has(a.id)
+		var ub := SaveManager.unlocked_ids.has(b.id)
+		if ua != ub:
+			return ua
+		return a.rarity > b.rarity
+	)
+	for item in sorted_items:
 		_grid.add_child(_create_item_card(item))
+
+func _refresh_expr_buttons() -> void:
+	for key in _expr_buttons:
+		UIStyle.style_tile_button(_expr_buttons[key], key == SaveManager.current_expression, Color("#b77cf2"))
+
+const RARITY_BADGE := {
+	ClothingItem.Rarity.R: Color("#5aa9e6"),
+	ClothingItem.Rarity.SR: Color("#b26be0"),
+	ClothingItem.Rarity.SSR: Color("#f0a020"),
+}
+
+func _make_badge(text: String, bg: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_color_override("font_color", Color.WHITE)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(l)
+	return p
 
 func _create_item_card(item: ClothingItem) -> Control:
 	var unlocked := SaveManager.unlocked_ids.has(item.id)
@@ -233,46 +309,66 @@ func _create_item_card(item: ClothingItem) -> Control:
 	var is_new := SaveManager.new_item_ids.has(item.id)
 
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(112, 164)
+	btn.custom_minimum_size = Vector2(124, 200)
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var border_col := Color("#ff5c9c") if equipped else Color("#8a5888")
-	var bg_col := UIStyle.rarity_color(item.rarity) if unlocked else Color("#dfd4e2")
-	UIStyle.style_candy_button(btn, bg_col, border_col)
+	var bg := Color.WHITE if unlocked else Color("#ece4ee")
+	var border: Color = Color("#ff3d8f") if equipped else (RARITY_BADGE[item.rarity] if unlocked else Color("#c9bccd"))
+	var bw := 7 if equipped else 3
+	btn.add_theme_stylebox_override("normal", UIStyle.make_tile_box(bg, border, bw, 18, 6))
+	btn.add_theme_stylebox_override("hover", UIStyle.make_tile_box(bg.darkened(0.03), border, bw, 18, 6))
+	btn.add_theme_stylebox_override("pressed", UIStyle.make_tile_box(bg.darkened(0.08), border, bw, 18, 6))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UIStyle.enable_drag_scroll(btn)
 
 	var vbox := VBoxContainer.new()
 	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vbox.offset_left = 6
-	vbox.offset_right = -6
-	vbox.offset_top = 6
+	vbox.offset_left = 8
+	vbox.offset_right = -8
+	vbox.offset_top = 8
 	vbox.offset_bottom = -6
+	vbox.add_theme_constant_override("separation", 4)
 	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(vbox)
 
-	var top_lbl := Label.new()
-	top_lbl.text = item.get_rarity_name() + (" NEW" if is_new else (" ✔" if equipped else (" 🔒" if not unlocked else "")))
-	top_lbl.add_theme_font_size_override("font_size", 18)
-	top_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	top_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(top_lbl)
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 4)
+	vbox.add_child(top)
+	top.add_child(_make_badge(item.get_rarity_name(), RARITY_BADGE[item.rarity] if unlocked else Color("#a898ac")))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(spacer)
+	if equipped:
+		top.add_child(_make_badge("✔ 穿著", Color("#ff3d8f")))
+	elif is_new:
+		top.add_child(_make_badge("NEW", Color("#ff7a3d")))
+	elif not unlocked:
+		top.add_child(_make_badge("🔒", Color("#a898ac")))
 
 	var icon := TextureRect.new()
 	icon.texture = item.icon_texture
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	icon.modulate = Color.WHITE if unlocked else Color(0.55, 0.50, 0.58, 0.7)
+	icon.modulate = Color.WHITE if unlocked else Color(0.62, 0.58, 0.66, 0.55)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(icon)
 
 	var name_lbl := Label.new()
 	name_lbl.text = item.item_name
-	name_lbl.add_theme_font_size_override("font_size", 16)
+	name_lbl.add_theme_font_size_override("font_size", 18)
+	name_lbl.add_theme_color_override("font_color", Color("#5c2f58") if unlocked else Color("#8f8293"))
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	name_lbl.max_lines_visible = 2
+	name_lbl.custom_minimum_size = Vector2(0, 46)
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(name_lbl)
 
 	btn.pressed.connect(func():
+		if not UIStyle.was_tap(btn):
+			return
 		if unlocked:
 			SfxManager.play("equip")
 			SaveManager.equip_item(item)
