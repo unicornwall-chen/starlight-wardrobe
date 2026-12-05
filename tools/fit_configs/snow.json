@@ -1,0 +1,176 @@
+{
+ "sheets": {
+  "a": "/home/claude/newpack3/擴充/05_設計圖/AI原始圖/raw_22_背景_冰雪極光宮殿.jpg",
+  "b": "/home/claude/newpack3/擴充/05_設計圖/AI原始圖/raw_23_背景_人魚水晶海宮.jpg"
+ },
+ "items": [
+  {
+   "id": "snow_hair",
+   "sheet": "a",
+   "comps": [
+    1
+   ],
+   "holes": 3000,
+   "fit": "face_hole",
+   "face_w": 340,
+   "face_cx": 720,
+   "face_top": 470,
+   "split": "hair",
+   "cut_y": 790,
+   "clear_face_below": 545
+  },
+  {
+   "id": "snow_dress",
+   "sheet": "a",
+   "comps": [
+    2
+   ],
+   "width": 760,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    728,
+    815
+   ]
+  },
+  {
+   "id": "snow_wings",
+   "sheet": "a",
+   "comps": [
+    0
+   ],
+   "width": 1150,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    360
+   ]
+  },
+  {
+   "id": "snow_wand",
+   "sheet": "a",
+   "comps": [
+    3
+   ],
+   "width": 190,
+   "anchor": [
+    0.5,
+    0.68
+   ],
+   "dst": [
+    1053,
+    1215
+   ]
+  },
+  {
+   "id": "snow_shoes",
+   "sheet": "a",
+   "comps": [
+    4
+   ],
+   "width": 230,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "dst": [
+    741,
+    1858
+   ]
+  },
+  {
+   "id": "snow_crown",
+   "sheet": "a",
+   "comps": [
+    5
+   ],
+   "width": 330,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    200
+   ],
+   "holes": 300
+  },
+  {
+   "id": "snow_hat",
+   "sheet": "b",
+   "comps": [
+    0
+   ],
+   "width": 480,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    735,
+    165
+   ]
+  },
+  {
+   "id": "snow_necklace",
+   "sheet": "b",
+   "comps": [
+    1
+   ],
+   "holes": 1500,
+   "width": 220,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "dst": [
+    728,
+    830
+   ],
+   "split": "ring"
+  },
+  {
+   "id": "snow_bag",
+   "sheet": "b",
+   "comps": [
+    2
+   ],
+   "holes": 400,
+   "width": 290,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    410,
+    1185
+   ],
+   "holes_region": [
+    0.0,
+    0.45
+   ]
+  },
+  {
+   "id": "snow_bow",
+   "sheet": "b",
+   "comps": [
+    3
+   ],
+   "width": 680,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    728,
+    830
+   ]
+  }
+ ],
+ "body": "/home/claude/artpack/星光夢幻衣櫥_美術素材包/01_角色素體/全畫布圖層/base_body.png"
+}

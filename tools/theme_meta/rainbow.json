@@ -1,0 +1,132 @@
+{
+ "theme": "rainbow",
+ "pool_name": "彩虹夢幻盲盒",
+ "pool_color": [
+  0.8,
+  0.66,
+  0.96
+ ],
+ "tag": [
+  "rainbow",
+  "彩虹"
+ ],
+ "quest": {
+  "title": "彩虹星光派對",
+  "tag": "rainbow",
+  "count": 4,
+  "reward": 200
+ },
+ "items": [
+  {
+   "part": "hair",
+   "name": "彩虹夢幻長捲髮",
+   "cat": "HAIR",
+   "rarity": "SR",
+   "tags": [
+    "rainbow",
+    "star",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "dress",
+   "name": "彩虹星光蓬蓬禮服",
+   "cat": "DRESS",
+   "rarity": "SSR",
+   "tags": [
+    "rainbow",
+    "bow",
+    "star",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "shoes",
+   "name": "彩虹星星綁帶鞋",
+   "cat": "SHOES",
+   "rarity": "R",
+   "tags": [
+    "rainbow",
+    "bow",
+    "star"
+   ]
+  },
+  {
+   "part": "wings",
+   "name": "彩虹琉璃蝶翼",
+   "cat": "WINGS",
+   "rarity": "SSR",
+   "tags": [
+    "rainbow",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "bow",
+   "name": "星環彩虹大蝴蝶結",
+   "cat": "WINGS",
+   "rarity": "SR",
+   "tags": [
+    "rainbow",
+    "bow",
+    "star"
+   ]
+  },
+  {
+   "part": "crown",
+   "name": "星光天使皇冠",
+   "cat": "ACCESSORY",
+   "rarity": "SR",
+   "tags": [
+    "rainbow",
+    "star",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "headband",
+   "name": "天使羽翼星星髮箍",
+   "cat": "ACCESSORY",
+   "rarity": "SR",
+   "tags": [
+    "rainbow",
+    "star",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "necklace",
+   "name": "彩虹愛心頸鍊",
+   "cat": "NECKLACE",
+   "rarity": "R",
+   "tags": [
+    "rainbow",
+    "pink"
+   ]
+  },
+  {
+   "part": "bag",
+   "name": "流星雲朵提包",
+   "cat": "HANDHELD",
+   "rarity": "SR",
+   "grip": "L",
+   "tags": [
+    "rainbow",
+    "star",
+    "sweet"
+   ]
+  },
+  {
+   "part": "wand",
+   "name": "天使星星魔杖",
+   "cat": "HANDHELD",
+   "rarity": "R",
+   "grip": "R",
+   "tags": [
+    "rainbow",
+    "star",
+    "fantasy"
+   ]
+  }
+ ]
+}

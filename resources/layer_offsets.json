@@ -262,5 +262,101 @@
  "res://assets/clothing/sunflower/sunflower_wings_wear.png": [
   0.0,
   -117.5
+ ],
+ "res://assets/clothing/rainbow/rainbow_bag_wear.png": [
+  -309.0,
+  255.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_bow_wear.png": [
+  8.0,
+  13.5
+ ],
+ "res://assets/clothing/rainbow/rainbow_crown_wear.png": [
+  0.5,
+  -741.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_dress_wear.png": [
+  7.5,
+  112.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_headband_wear.png": [
+  0.0,
+  -608.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_necklace_back.png": [
+  8.0,
+  -299.5
+ ],
+ "res://assets/clothing/rainbow/rainbow_necklace_wear.png": [
+  8.5,
+  -201.5
+ ],
+ "res://assets/clothing/rainbow/rainbow_shoes_wear.png": [
+  19.5,
+  591.5
+ ],
+ "res://assets/clothing/rainbow/rainbow_wand_wear.png": [
+  333.0,
+  39.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_wings_wear.png": [
+  0.0,
+  -158.0
+ ],
+ "res://assets/clothing/snow/snow_bag_wear.png": [
+  -309.5,
+  290.5
+ ],
+ "res://assets/clothing/snow/snow_bow_wear.png": [
+  8.0,
+  35.5
+ ],
+ "res://assets/clothing/snow/snow_crown_wear.png": [
+  0.5,
+  -750.0
+ ],
+ "res://assets/clothing/snow/snow_dress_wear.png": [
+  8.0,
+  100.5
+ ],
+ "res://assets/clothing/snow/snow_hair_back.png": [
+  3.5,
+  -275.0
+ ],
+ "res://assets/clothing/snow/snow_hair_wear.png": [
+  3.5,
+  -622.0
+ ],
+ "res://assets/clothing/snow/snow_hat_wear.png": [
+  15.0,
+  -693.5
+ ],
+ "res://assets/clothing/snow/snow_necklace_back.png": [
+  8.0,
+  -297.5
+ ],
+ "res://assets/clothing/snow/snow_necklace_wear.png": [
+  8.0,
+  -205.0
+ ],
+ "res://assets/clothing/snow/snow_shoes_wear.png": [
+  5.5,
+  662.5
+ ],
+ "res://assets/clothing/snow/snow_wand_wear.png": [
+  333.5,
+  42.5
+ ],
+ "res://assets/clothing/snow/snow_wings_wear.png": [
+  0.0,
+  -250.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_hair_back.png": [
+  14.0,
+  -265.0
+ ],
+ "res://assets/clothing/rainbow/rainbow_hair_wear.png": [
+  9.0,
+  -617.0
  ]
 }

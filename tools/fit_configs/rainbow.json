@@ -1,0 +1,177 @@
+{
+ "sheets": {
+  "a": "/home/claude/newpack3/擴充/05_設計圖/AI原始圖/raw_16_百搭擴充_五款鞋襪.jpg",
+  "b": "/home/claude/newpack3/擴充/05_設計圖/AI原始圖/raw_17_冰雪水晶公主_六件核心.jpg"
+ },
+ "items": [
+  {
+   "id": "rainbow_hair",
+   "sheet": "a",
+   "comps": [
+    1
+   ],
+   "holes": 2000,
+   "fit": "face_hole",
+   "face_w": 340,
+   "face_cx": 720,
+   "face_top": 470,
+   "split": "hair",
+   "cut_y": 790,
+   "clear_face_below": 545
+  },
+  {
+   "id": "rainbow_dress",
+   "sheet": "a",
+   "comps": [
+    2
+   ],
+   "width": 820,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    728,
+    815
+   ]
+  },
+  {
+   "id": "rainbow_wings",
+   "sheet": "a",
+   "comps": [
+    0
+   ],
+   "width": 1150,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    360
+   ]
+  },
+  {
+   "id": "rainbow_wand",
+   "sheet": "a",
+   "comps": [
+    3
+   ],
+   "width": 230,
+   "anchor": [
+    0.5,
+    0.68
+   ],
+   "dst": [
+    1053,
+    1215
+   ]
+  },
+  {
+   "id": "rainbow_shoes",
+   "sheet": "a",
+   "comps": [
+    4,
+    5
+   ],
+   "width": 230,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "dst": [
+    741,
+    1858
+   ]
+  },
+  {
+   "id": "rainbow_crown",
+   "sheet": "a",
+   "comps": [
+    6
+   ],
+   "width": 330,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    200
+   ],
+   "holes": 300
+  },
+  {
+   "id": "rainbow_headband",
+   "sheet": "b",
+   "comps": [
+    0
+   ],
+   "width": 640,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    720,
+    230
+   ]
+  },
+  {
+   "id": "rainbow_necklace",
+   "sheet": "b",
+   "comps": [
+    1
+   ],
+   "holes": 1500,
+   "width": 230,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "dst": [
+    728,
+    830
+   ],
+   "split": "ring"
+  },
+  {
+   "id": "rainbow_bag",
+   "sheet": "b",
+   "comps": [
+    2
+   ],
+   "holes": 800,
+   "width": 300,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    410,
+    1185
+   ],
+   "holes_region": [
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "rainbow_bow",
+   "sheet": "b",
+   "comps": [
+    3
+   ],
+   "width": 680,
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "dst": [
+    728,
+    830
+   ]
+  }
+ ],
+ "body": "/home/claude/artpack/星光夢幻衣櫥_美術素材包/01_角色素體/全畫布圖層/base_body.png"
+}

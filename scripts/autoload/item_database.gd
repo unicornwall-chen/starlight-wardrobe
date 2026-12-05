@@ -53,6 +53,28 @@ const ITEM_PATHS: PackedStringArray = [
 	"res://resources/items/sunflower_necklace.tres",
 	"res://resources/items/sunflower_bag.tres",
 	"res://resources/items/sunflower_wand.tres",
+	# 冰雪水晶系列 (10件)
+	"res://resources/items/snow_hair.tres",
+	"res://resources/items/snow_dress.tres",
+	"res://resources/items/snow_shoes.tres",
+	"res://resources/items/snow_wings.tres",
+	"res://resources/items/snow_bow.tres",
+	"res://resources/items/snow_crown.tres",
+	"res://resources/items/snow_hat.tres",
+	"res://resources/items/snow_necklace.tres",
+	"res://resources/items/snow_bag.tres",
+	"res://resources/items/snow_wand.tres",
+	# 彩虹夢幻系列 (10件)
+	"res://resources/items/rainbow_hair.tres",
+	"res://resources/items/rainbow_dress.tres",
+	"res://resources/items/rainbow_shoes.tres",
+	"res://resources/items/rainbow_wings.tres",
+	"res://resources/items/rainbow_bow.tres",
+	"res://resources/items/rainbow_crown.tres",
+	"res://resources/items/rainbow_headband.tres",
+	"res://resources/items/rainbow_necklace.tres",
+	"res://resources/items/rainbow_bag.tres",
+	"res://resources/items/rainbow_wand.tres",
 	# 百搭甜美配件 (3件)
 	"res://resources/items/bonus_cat_ears.tres",
 	"res://resources/items/bonus_pearl.tres",
@@ -64,6 +86,8 @@ const POOL_PATHS: PackedStringArray = [
 	"res://resources/pools/pool_starry.tres",
 	"res://resources/pools/pool_strawberry.tres",
 	"res://resources/pools/pool_sunflower.tres",
+	"res://resources/pools/pool_rainbow.tres",
+	"res://resources/pools/pool_snow.tres",
 ]
 
 func _ready() -> void:
@@ -88,6 +112,8 @@ func _ready() -> void:
 		PhotoQuest.new("q_starry", "星海夜空舞會", "star", 4, 200),
 		PhotoQuest.new("q_sweet", "草莓甜點屋女孩", "sweet", 4, 200),
 		PhotoQuest.new("q_sunflower", "向日葵花園野餐", "sunflower", 4, 200),
+		PhotoQuest.new("q_snow", "冰雪城堡公主", "snow", 4, 200),
+		PhotoQuest.new("q_rainbow", "彩虹星光派對", "rainbow", 4, 200),
 		PhotoQuest.new("q_fantasy", "夢幻全開大明星", "fantasy", 5, 300),
 	]
 

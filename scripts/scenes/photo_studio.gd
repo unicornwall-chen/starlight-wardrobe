@@ -20,6 +20,8 @@ const BACKGROUNDS := [
 	["草莓甜點", "res://assets/studio/backgrounds/bg_strawberry.png", "res://assets/studio/thumbs/bg_strawberry_thumb.png"],
 	["雲端彩虹", "res://assets/studio/backgrounds/bg_rainbow.png", "res://assets/studio/thumbs/bg_rainbow_thumb.png"],
 	["蜂蜜花園", "res://assets/studio/backgrounds/bg_honey.png", "res://assets/studio/thumbs/bg_honey_thumb.png"],
+	["人魚海宮", "res://assets/studio/backgrounds/bg_mermaid.png", "res://assets/studio/thumbs/bg_mermaid_thumb.png"],
+	["極光宮殿", "res://assets/studio/backgrounds/bg_aurora.png", "res://assets/studio/thumbs/bg_aurora_thumb.png"],
 ]
 
 const FRAMES := [

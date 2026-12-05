@@ -1,0 +1,127 @@
+{
+ "theme": "snow",
+ "pool_name": "冰雪水晶盲盒",
+ "pool_color": [
+  0.55,
+  0.78,
+  0.96
+ ],
+ "tag": [
+  "snow",
+  "冰雪"
+ ],
+ "quest": {
+  "title": "冰雪城堡公主",
+  "tag": "snow",
+  "count": 4,
+  "reward": 200
+ },
+ "items": [
+  {
+   "part": "hair",
+   "name": "冰晶銀藍長捲髮",
+   "cat": "HAIR",
+   "rarity": "SR",
+   "tags": [
+    "snow",
+    "blue",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "dress",
+   "name": "雪絨冰晶公主禮服",
+   "cat": "DRESS",
+   "rarity": "SSR",
+   "tags": [
+    "snow",
+    "blue",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "shoes",
+   "name": "冰藍毛絨綁帶雪靴",
+   "cat": "SHOES",
+   "rarity": "R",
+   "tags": [
+    "snow",
+    "blue"
+   ]
+  },
+  {
+   "part": "wings",
+   "name": "冰晶雪花羽翼",
+   "cat": "WINGS",
+   "rarity": "SSR",
+   "tags": [
+    "snow",
+    "blue",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "bow",
+   "name": "霜雪晶紗大蝴蝶結",
+   "cat": "WINGS",
+   "rarity": "SR",
+   "tags": [
+    "snow",
+    "bow"
+   ]
+  },
+  {
+   "part": "crown",
+   "name": "冰晶光環皇冠",
+   "cat": "ACCESSORY",
+   "rarity": "SR",
+   "tags": [
+    "snow",
+    "fantasy"
+   ]
+  },
+  {
+   "part": "hat",
+   "name": "雪花毛絨貝雷帽",
+   "cat": "ACCESSORY",
+   "rarity": "SR",
+   "tags": [
+    "snow",
+    "blue"
+   ]
+  },
+  {
+   "part": "necklace",
+   "name": "雪花毛絨頸鍊",
+   "cat": "NECKLACE",
+   "rarity": "R",
+   "tags": [
+    "snow",
+    "blue"
+   ]
+  },
+  {
+   "part": "bag",
+   "name": "軟萌雪兔提包",
+   "cat": "HANDHELD",
+   "rarity": "SR",
+   "grip": "L",
+   "tags": [
+    "snow",
+    "bow",
+    "sweet"
+   ]
+  },
+  {
+   "part": "wand",
+   "name": "雪花水晶權杖",
+   "cat": "HANDHELD",
+   "rarity": "R",
+   "grip": "R",
+   "tags": [
+    "snow",
+    "fantasy"
+   ]
+  }
+ ]
+}

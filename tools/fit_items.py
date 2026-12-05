@@ -9,7 +9,7 @@ from seg_sheet import cutout
 
 W, H = 1440, 2160
 
-def extract(sheet, comp_ids, holes):
+def extract(sheet, comp_ids, holes, holes_region=None):
     rgb, bg, objs = cutout(sheet)
     m = np.zeros(bg.shape, bool)
     for cid in comp_ids:
@@ -31,9 +31,17 @@ def extract(sheet, comp_ids, holes):
         whiteish = (mn >= 232) & ((mx - mn) <= 20) & fg
         hl, hn = ndi.label(whiteish)
         sizes = ndi.sum(whiteish, hl, range(1, hn + 1))
+        hh = whiteish.shape[0]
         for i, s in enumerate(sizes, 1):
             if s >= holes:
-                fg &= ~(hl == i)
+                region = hl == i
+                if holes_region:
+                    # 只挖指定高度範圍內的洞（例如提把圈在上半部）
+                    ys = np.where(region.any(1))[0]
+                    cy = (ys.min() + ys.max()) / 2 / hh
+                    if not (holes_region[0] <= cy <= holes_region[1]):
+                        continue
+                fg &= ~region
     # 柔邊：邊緣 2px 依「離白色多遠」決定透明度，並把白色混色還原
     alpha = fg.astype(np.float32)
     dist = ndi.distance_transform_edt(fg)
@@ -114,7 +122,7 @@ if __name__ == "__main__":
     out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
     for it in cfg["items"]:
-        img = extract(cfg["sheets"][it["sheet"]], it["comps"], it.get("holes", 0))
+        img = extract(cfg["sheets"][it["sheet"]], it["comps"], it.get("holes", 0), it.get("holes_region"))
         img.save(os.path.join(out, it["id"] + "_cut.png"))
         w, h = img.size
         if it.get("fit") == "face_hole":
@@ -129,6 +137,14 @@ if __name__ == "__main__":
         canvas = place(img, scale, anchor_src, anchor_dst, it.get("rotate", 0.0))
         if it.get("split") == "hair":
             front, back = split_rows(canvas, it["cut_y"])
+            if it.get("clear_face_below"):
+                # 臉的範圍（素體不透明處）在這個高度以下的頭髮移到後層，避免蓋住嘴巴下巴
+                body = np.array(Image.open(cfg["body"]).convert("RGBA"))[:, :, 3] > 20
+                fa = np.array(front)
+                y0 = it["clear_face_below"]
+                mask = np.zeros(body.shape, bool); mask[y0:it["cut_y"], :] = body[y0:it["cut_y"], :]
+                fa[mask, 3] = 0
+                front = Image.fromarray(fa)
             front.save(os.path.join(out, it["id"] + "_wear.png")); back.save(os.path.join(out, it["id"] + "_back.png"))
         elif it.get("split") == "ring":
             a = np.array(canvas)

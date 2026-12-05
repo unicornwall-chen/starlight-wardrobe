@@ -65,16 +65,18 @@ func _build_ui() -> void:
 	add_child(vbox)
 
 	# 1. Pool Selection Tabs
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override("separation", 12)
+	# v7.6：盲盒變多，改為自動換行（每排 3 個），全部都點得到
+	var tab_row := HFlowContainer.new()
+	tab_row.add_theme_constant_override("h_separation", 10)
+	tab_row.add_theme_constant_override("v_separation", 10)
 	vbox.add_child(tab_row)
 
 	for i in ItemDatabase.pools.size():
 		var pool := ItemDatabase.pools[i]
 		var tbtn := Button.new()
-		tbtn.text = pool.pool_name
+		tbtn.text = pool.pool_name.replace("盲盒", "")
 		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tbtn.custom_minimum_size = Vector2(0, 76)
+		tbtn.custom_minimum_size = Vector2(300, 72)
 		tbtn.pressed.connect(func():
 			SfxManager.play("click")
 			_active_pool_idx = i

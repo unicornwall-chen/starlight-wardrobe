@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ClothingItem" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/clothing_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/clothing/rainbow/rainbow_headband_icon.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/clothing/rainbow/rainbow_headband_wear.png" id="3_wear"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rainbow_headband"
+item_name = "天使羽翼星星髮箍"
+category = 4
+rarity = 1
+grip_side = 0
+theme_tags = PackedStringArray("rainbow", "star", "fantasy")
+icon_texture = ExtResource("2_icon")
+wear_texture = ExtResource("3_wear")

@@ -9,6 +9,8 @@ const TAG_NAMES := {
 	"pink": "粉色", "bow": "蝴蝶結", "sakura": "櫻花", "star": "星星",
 	"blue": "藍色", "sweet": "甜點", "red": "紅色", "fantasy": "夢幻",
 	"sunflower": "向日葵",
+	"rainbow": "彩虹",
+	"snow": "冰雪",
 }
 
 var id: String
